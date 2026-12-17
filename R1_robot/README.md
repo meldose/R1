@@ -54,3 +54,25 @@ python3 scripts/audio_test.py play --device DEVICE --file recording.wav
 ```
 
 Camera snapshots may overwrite the selected image path. Audio recordings refuse to overwrite a file. Choose the correct input or output device for each audio action. For high-level movement, `scripts/r1_tool.py` already provides individual commands and prints response codes. No new direct-joint motion controller is provided: the correct model, joint limits and control procedure must be confirmed before adapting the vendor low-level examples.
+
+Additional R1 checks:
+
+```bash
+# Read-only stream rate, IMU and raw motor feedback; no commands are sent.
+python3 scripts/r1_state_check.py --interface YOUR_INTERFACE --seconds 5
+# Show only selected motor slots in the snapshot.
+python3 scripts/r1_state_check.py --interface YOUR_INTERFACE --slot 15 --slot 22
+# Inspect the vendor example's arm/head slot mapping before selecting a model.
+python3 scripts/r1_joint_map.py --model A5
+python3 scripts/r1_joint_map.py --model A7
+# Summarize a CSV recorded with state_diagnostics.py.
+python3 scripts/r1_log_summary.py state.csv
+```
+
+Stream timing reflects messages received by this process; it does not prove DDS delivery rate or identify packet loss. Motor-state codes, voltages and temperatures are printed as raw values and do not determine health. The log summary reports observed positions, not permitted joint limits. None of these checks sends motion commands.
+
+For an ordered real-robot workflow, repeated read-only preflight checks, and recording observed outcomes, see [REAL_ROBOT_TESTS.md](REAL_ROBOT_TESTS.md). `scripts/r1_preflight.py` never sends motion commands; `scripts/r1_test_session.py` records observations and summarizes repeat results without operating the robot.
+
+## MuJoCo simulation
+
+A standalone R1 simulation using Unitree's model is available in [mujoco_r1](mujoco_r1/README.md), with graphical and headless launch instructions. It does not control the physical robot.
