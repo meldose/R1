@@ -1,7 +1,7 @@
 """R1 state, model-based arm IK and peripheral diagnostics.
 
-The joint maps follow the bundled Unitree A5/A7 examples. This module never
-publishes motor commands or changes motion modes. See R1_WRAPPER.md.
+The joint maps follow the bundled Unitree A5/A7 examples. Locomotion and
+mode methods send commands; IK is offline. See R1_WRAPPER.md.
 """
 from pathlib import Path
 import math
@@ -9,15 +9,19 @@ import time
 
 _ARM = ('shoulder_pitch', 'shoulder_roll', 'shoulder_yaw', 'elbow', 'wrist_roll', 'wrist_pitch', 'wrist_yaw')
 _LEG = ('hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle_pitch', 'ankle_roll')
-MODEL_PATH = Path(__file__).resolve().parents[3] / 'mujoco_r1/model/R1_C++.xml'
+MODEL_PATH = Path(__file__).resolve().parent / 'mujoco_r1/model/R1_C++.xml'
 
 
-def joint_map(model):
-    """Return joint name -> HG DDS motor slot for the selected R1 variant."""
+def joint_map(model, full_body=False):
+    """Return the vendor arm/head map; optionally add the generic R1 body."""
     if model not in ('A5', 'A7'):
         raise ValueError('model must be A5 or A7')
-    result = {f'{side}_{name}': base + i for side, base in (('left', 0), ('right', 6)) for i, name in enumerate(_LEG)}
-    result.update({'waist_roll': 12, 'waist_yaw': 13})
+    if full_body and model != 'A5':
+        raise ValueError('the bundled generic full-body example uses A5 arms; A7 body mapping is unverified')
+    result = {}
+    if full_body:
+        result.update({f'{side}_{name}': base + i for side, base in (('left', 0), ('right', 6)) for i, name in enumerate(_LEG)})
+        result.update({'waist_roll': 12, 'waist_yaw': 13})
     count = 5 if model == 'A5' else 7
     result.update({f'{side}_{name}': base + i for side, base in (('left', 15), ('right', 22)) for i, name in enumerate(_ARM[:count])})
     result.update({'head_pitch': 29, 'head_yaw': 30})
@@ -25,13 +29,14 @@ def joint_map(model):
 
 
 class R1:
-    def __init__(self, interface=None, model='A5'):
-        self.joints = joint_map(model)
+    def __init__(self, interface=None, model='A5', *, full_body=False):
+        self.joints = joint_map(model, full_body=full_body)
         self.model = model
         self.interface = interface
         self._subscriber = None
         self._state = None
         self._received = None
+        self._sample = None
         self._loco = None
 
     def connect(self):
@@ -48,8 +53,7 @@ class R1:
         self._subscriber = subscriber
 
     def _on_state(self, state):
-        self._state = state
-        self._received = time.monotonic()
+        self._sample = (state, time.monotonic())
 
     def joint_state(self, timeout=5.0, max_age=1.0):
         """Return positions, velocities and estimated torques from fresh feedback."""
@@ -57,12 +61,20 @@ class R1:
             raise ValueError('timeout must be nonnegative and max_age positive')
         if self._subscriber is None:
             raise RuntimeError('call connect() first')
+        state = self._fresh_state(timeout, max_age)
+        return self._joint_values(state)
+
+    def _fresh_state(self, timeout, max_age):
         deadline = time.monotonic() + timeout
-        while self._state is None or time.monotonic() - self._received > max_age:
+        while True:
+            sample = self._sample
+            if sample is not None and time.monotonic() - sample[1] <= max_age:
+                return sample[0]
             if time.monotonic() >= deadline:
                 raise TimeoutError('no fresh rt/lowstate received')
             time.sleep(0.01)
-        state = self._state
+
+    def _joint_values(self, state):
         return {name: {'slot': slot, 'q': state.motor_state[slot].q,
                        'dq': state.motor_state[slot].dq, 'tau_est': state.motor_state[slot].tau_est}
                 for name, slot in self.joints.items()}
@@ -72,12 +84,17 @@ class R1:
             self._subscriber.Close()
             self._subscriber = None
         self._state = self._received = None
+        self._sample = None
         self._loco = None
 
     def get_lowstate(self, timeout=5.0, max_age=1.0):
         """Return a fresh R1 motor snapshot and IMU readings."""
-        joints = self.joint_state(timeout=timeout, max_age=max_age)
-        state = self._state
+        if not math.isfinite(timeout) or timeout < 0 or not math.isfinite(max_age) or max_age <= 0:
+            raise ValueError('timeout must be nonnegative and max_age positive')
+        if self._subscriber is None:
+            raise RuntimeError('call connect() first')
+        state = self._fresh_state(timeout, max_age)
+        joints = self._joint_values(state)
         imu = state.imu_state
         return {'tick': state.tick, 'mode_machine': state.mode_machine,
                 'joints': joints,
@@ -191,6 +208,29 @@ class R1:
         residual = float(np.linalg.norm(target - data.xpos[body]))
         return {'converged': residual <= tolerance, 'error_m': residual,
                 'joints': dict(zip(names, map(float, data.qpos[qpos])))}
+
+    @staticmethod
+    def stereo_side_by_side_test(source, frames=10):
+        """Check a single side-by-side binocular OpenCV stream."""
+        if not isinstance(frames, int) or frames < 1:
+            raise ValueError('frames must be a positive integer')
+        import cv2
+        cap = cv2.VideoCapture(source)
+        try:
+            if not cap.isOpened():
+                raise RuntimeError(f'cannot open camera source {source!r}')
+            for _ in range(frames):
+                ok, image = cap.read()
+                if not ok or image is None:
+                    raise RuntimeError('camera frame retrieval failed')
+                if len(image.shape) < 2 or image.shape[1] < 2 or image.shape[1] % 2:
+                    raise ValueError('side-by-side image must have an even width')
+            height, width = image.shape[:2]
+            return {'frames': frames, 'combined_shape': tuple(image.shape),
+                    'left_shape': (height, width // 2, *image.shape[2:]),
+                    'right_shape': (height, width // 2, *image.shape[2:])}
+        finally:
+            cap.release()
 
     @staticmethod
     def stereo_test(left, right, frames=10):
