@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude VLA · G1</title>
+<style>
+:root{--bg:#0b0d12;--panel:#141821;--panel2:#1b2030;--line:#2a3142;--text:#e7eaf0;--muted:#8b93a7;--accent:#d97757;--ok:#4ade80;--warn:#facc15;--err:#f87171;--user:#26324a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px}
+header .pill{font-size:12px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+header .grow{flex:1}
+header label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer}
+.stop{background:#dc2626;color:#fff;border:0;border-radius:10px;padding:8px 22px;font-weight:800;letter-spacing:1px;cursor:pointer;box-shadow:0 0 0 3px rgba(220,38,38,.25)}
+.stop:hover{background:#b91c1c}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,2fr);min-height:0}
+.chat{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0;background:var(--panel)}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:92%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--user)}
+.msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.note{align-self:flex-start;color:var(--muted);font-size:12.5px;font-style:italic;padding:0 4px;white-space:pre-wrap}
+.sys{align-self:center;color:var(--muted);font-size:12px}
+.sys.err{color:var(--err)}
+.tool{align-self:flex-start;max-width:96%;font-size:12.5px;background:#10141c;border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:8px;padding:6px 9px}
+.tool.ok{border-left-color:var(--ok)}.tool.bad{border-left-color:var(--err)}.tool.wait{border-left-color:var(--warn)}
+.tool b{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.tool code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.tool details{margin-top:3px}.tool summary{cursor:pointer;color:var(--muted)}
+.tool pre{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11.5px;max-height:220px;overflow:auto;color:#c9cfdb}
+.approve{display:flex;gap:6px;margin-top:6px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.go{background:#166534;border-color:#15803d}.btn.no{background:#3f1d1d;border-color:#7f1d1d}
+.compose{border-top:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px}
+.compose textarea{width:100%;resize:none;min-height:46px;max-height:160px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:none}
+.compose textarea:focus{border-color:var(--accent)}
+.compose .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.compose .row label{font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center}
+.send{background:var(--accent);border:0;color:#1a0f0a;font-weight:700;border-radius:9px;padding:6px 16px;cursor:pointer;margin-left:auto}
+.send:disabled{opacity:.5;cursor:default}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;min-height:0}
+.view{position:relative;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:260px;display:flex;flex-direction:column}
+.view .vh{display:flex;align-items:center;gap:8px;padding:6px 10px;background:rgba(20,24,33,.95);border-bottom:1px solid var(--line);font-size:12.5px;flex-wrap:wrap}
+.view .vh b{font-size:13px}
+.view .vh .grow{flex:1}
+.view .vh select,.view .vh input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:12px}
+.stage{position:relative;flex:1;min-height:0}
+.stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%}
+.stage img{object-fit:contain}
+#obst{cursor:grab;touch-action:none}#obst.drag{cursor:grabbing}
+.hud{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
+.hud span{background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 7px;border-radius:6px;width:max-content;max-width:100%}
+.legend{position:absolute;right:8px;bottom:8px;font-size:11px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.5);color:#fff;padding:4px 8px;border-radius:8px}
+.legend i{display:block;width:90px;height:7px;border-radius:4px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;padding:6px 10px;background:rgba(20,24,33,.95);border-top:1px solid var(--line);min-height:32px;font-size:12px}
+.chips span{border:1px solid #4ade80;border-radius:999px;padding:1px 8px}
+.muted{color:var(--muted)}
+.ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:20px}
+@media (max-width:1100px){main{grid-template-columns:1fr;grid-template-rows:auto auto}.chat{border-right:0;border-bottom:1px solid var(--line);height:60vh}.views{grid-template-columns:1fr}.view{min-height:320px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Claude VLA · G1</h1>
+  <span class="pill" id="p-model">model</span>
+  <span class="pill" id="p-robot">robot</span>
+  <span class="pill" id="p-bat">battery —</span>
+  <span class="pill" id="p-pose">pose —</span>
+  <span class="grow"></span>
+  <label title="Ask before every movement of legs, arms or hands"><input type="checkbox" id="s-approve" checked> confirm actions</label>
+  <label title="The robot speaks Claude's final reply"><input type="checkbox" id="s-speak"> speak replies</label>
+  <label title="How much Claude thinks: low is fastest">effort <select id="s-effort"><option>low</option><option>medium</option><option>high</option><option>xhigh</option></select></label>
+  <button class="btn" id="b-reset" title="Start a new conversation">New chat</button>
+  <button class="stop" id="b-stop" title="Stop the robot and cancel Claude's turn (Esc)">STOP</button>
+</header>
+<main>
+  <section class="chat">
+    <div id="log"></div>
+    <div class="compose">
+      <textarea id="input" placeholder="Ask the robot something, e.g. “What do you see?” or “Walk to the table and pick up the cup.”"></textarea>
+      <div class="row">
+        <label title="Send the current camera image with the message"><input type="checkbox" id="c-image"> attach camera image</label>
+        <span class="muted" id="c-status"></span>
+        <button class="send" id="b-send">Send</button>
+      </div>
+    </div>
+  </section>
+  <section class="views">
+    <div class="view">
+      <div class="vh"><b>Obstacles</b><span class="muted">LiDAR, robot frame</span><span class="grow"></span>
+        <select id="ob-range" aria-label="Range"><option value="2">2 m</option><option value="3">3 m</option><option value="5">5 m</option><option value="8">8 m</option><option value="12">12 m</option></select>
+        <label class="muted"><input type="checkbox" id="ob-floor"> floor</label>
+        <button class="btn" id="ob-mode" type="button" style="padding:2px 9px">Top</button></div>
+      <div class="stage"><canvas id="obst" aria-label="Obstacles around the robot"></canvas>
+        <div class="hud" id="ob-hud"><span>waiting for the LiDAR scan…</span></div>
+        <div class="legend"><span id="ob-far">5 m</span><i id="ob-cbar"></i><span>near</span></div></div>
+    </div>
+    <div class="view">
+      <div class="vh"><b>Recognition</b><span class="muted" id="rec-msg">camera + detector</span><span class="grow"></span>
+        <input id="rec-words" size="22" title="Objects to recognize, comma separated" placeholder="person, cup, bottle"></div>
+      <div class="stage"><img id="cam" alt="Head camera"><canvas id="ov"></canvas><div class="ph" id="cam-ph">Connecting to the camera…</div></div>
+      <div class="chips" id="chips"><span class="muted" style="border:0">Nothing recognized yet.</span></div>
+    </div>
+  </section>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v);}for(const k of kids)if(k!=null)e.append(k);return e;}
+const store={get(k,d){try{const v=localStorage.getItem('vla.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('vla.'+k,JSON.stringify(v));}catch(e){}}};
+const fmt=(v,d=2)=>v==null||!isFinite(v)?'—':Number(v).toFixed(d);
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;}
+function setupCanvas(c){const dpr=window.devicePixelRatio||1,w=c.clientWidth,hh=c.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(hh*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(hh*dpr);}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return[x,w,hh];}
+function turbo(t){t=Math.max(0,Math.min(1,t));const c=v=>Math.max(0,Math.min(255,Math.round(v)));
+  const r=34.61+t*(1172.33-t*(10793.56-t*(33300.12-t*(38394.49-t*14825.05))));const g=23.31+t*(557.33+t*(1225.33-t*(3574.96-t*(1073.77+t*707.56))));
+  const b=27.2+t*(3211.1-t*(15327.97-t*(27814-t*(22569.18-t*6838.66))));return`rgb(${c(r)},${c(g)},${c(b)})`;}
+const TURBO=Array.from({length:32},(_,i)=>turbo(0.08+0.9*i/31));
+
+/* ---------------- settings & header ---------------- */
+let SETTINGS={};
+async function loadSettings(){try{SETTINGS=await api('/api/settings');}catch(e){return;}
+  $('#p-model').textContent=SETTINGS.model;$('#p-robot').textContent=SETTINGS.simulated?'simulated robot':'G1 live';
+  $('#s-approve').checked=SETTINGS.approve_motion;$('#s-speak').checked=SETTINGS.speak;$('#s-effort').value=SETTINGS.effort;
+  if(document.activeElement!==$('#rec-words'))$('#rec-words').value=SETTINGS.keywords.join(', ');
+  if(!SETTINGS.api_ready)sys('No Anthropic credentials: set ANTHROPIC_API_KEY before starting app.py. ('+SETTINGS.api_error+')','err');}
+const putSetting=async b=>{try{SETTINGS=await api('/api/settings',b);}catch(e){sys(e.message,'err');}};
+$('#s-approve').onchange=e=>putSetting({approve_motion:e.target.checked});
+$('#s-speak').onchange=e=>putSetting({speak:e.target.checked});
+$('#s-effort').onchange=e=>putSetting({effort:e.target.value});
+$('#rec-words').onchange=e=>putSetting({keywords:e.target.value.split(',').map(s=>s.trim()).filter(Boolean)});
+async function pollState(){try{const s=await api('/api/state');const b=s.battery&&typeof s.battery==='object'?s.battery.soc:null;
+  $('#p-bat').textContent='battery '+(b==null?'—':b+'%');const p=Array.isArray(s.slam_pose)?s.slam_pose:null;
+  $('#p-pose').textContent=p?`pose ${fmt(p[0])}, ${fmt(p[1])} · ${fmt(p[2]*180/Math.PI,0)}°`:'pose —';}catch(e){}}
+setInterval(pollState,3000);pollState();
+
+/* ---------------- STOP ---------------- */
+async function stopAll(){try{await api('/api/stop',{});}catch(e){sys('STOP failed: '+e.message,'err');}}
+$('#b-stop').onclick=stopAll;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();stopAll();}});
+$('#b-reset').onclick=async()=>{try{await api('/api/reset',{});}catch(e){sys(e.message,'err');}};
+
+/* ---------------- chat ---------------- */
+const log=$('#log');let cur=null,curNote=null,busy=false;const TOOLS={};
+const atBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<80;
+function add(el){const stick=atBottom();log.append(el);if(stick)log.scrollTop=log.scrollHeight;return el;}
+function sys(t,cls){add(h('div',{class:'sys '+(cls||'')},t));}
+function setBusy(b){busy=b;$('#b-send').disabled=b;$('#c-status').textContent=b?'Claude is working…':'';}
+function argText(o){const s=JSON.stringify(o||{});return s==='{}'?'':s;}
+function onEvent(e){switch(e.type){
+  case 'user':cur=curNote=null;add(h('div',{class:'msg user'},e.text+(e.image?' 📷':'')));break;
+  case 'turn_start':setBusy(true);cur=curNote=null;break;
+  case 'turn_end':setBusy(false);cur=curNote=null;if(e.usage)$('#c-status').textContent=`tokens: ${e.usage.input} in (${e.usage.cache_read} cached) · ${e.usage.output} out`;break;
+  case 'text_start':cur=null;curNote=null;break;
+  case 'text':if(!cur)cur=add(h('div',{class:'msg bot'}));cur.textContent+=e.text;if(atBottom()||true)log.scrollTop=log.scrollHeight;break;
+  case 'note_start':curNote=null;cur=null;break;
+  case 'note':if(!curNote)curNote=add(h('div',{class:'note'}));curNote.textContent+=e.text;break;
+  case 'tool_pending':cur=null;curNote=null;break;
+  case 'tool_call':{const el=add(h('div',{class:'tool wait'},h('b',{},e.name),' ',h('code',{},argText(e.input)),h('div',{class:'muted st'},'running…')));TOOLS[e.id]=el;break;}
+  case 'approval':{const el=TOOLS[e.id];if(!el)break;el.querySelector('.st').textContent='waiting for your approval';
+    const box=h('div',{class:'approve'},h('button',{class:'btn go',onclick:()=>approve(e.id,true)},'Allow'),h('button',{class:'btn no',onclick:()=>approve(e.id,false)},'Decline'));
+    box.dataset.id=e.id;el.append(box);log.scrollTop=log.scrollHeight;break;}
+  case 'approval_done':{const el=TOOLS[e.id];if(el){const b=el.querySelector('.approve');if(b)b.remove();el.querySelector('.st').textContent='running…';}break;}
+  case 'tool_result':{const el=TOOLS[e.id];if(!el)break;el.className='tool '+(e.ok?'ok':'bad');const st=el.querySelector('.st');
+    st.textContent=(e.ok?'done':'failed')+(e.s!=null?` · ${e.s} s`:'')+(e.image?' · image sent to Claude':'');
+    el.append(h('details',{},h('summary',{},'result'),h('pre',{},e.text)));if(!e.ok)el.querySelector('details').open=true;break;}
+  case 'notice':sys(e.text);break;
+  case 'error':sys(e.text,'err');setBusy(false);break;
+  case 'reset':log.innerHTML='';sys('New conversation.');break;}}
+async function approve(id,ok){try{await api('/api/approve',{id,ok});}catch(e){sys(e.message,'err');}}
+async function send(){const text=$('#input').value.trim();if(!text||busy)return;
+  try{await api('/api/chat',{text,image:$('#c-image').checked});$('#input').value='';}catch(e){sys(e.message,'err');}}
+$('#b-send').onclick=send;
+$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+const es=new EventSource('/api/events?since=0');es.onmessage=m=>{try{onEvent(JSON.parse(m.data));}catch(err){console.error(err);}};
+es.onerror=()=>$('#c-status').textContent='reconnecting…';es.onopen=()=>{if(!busy)$('#c-status').textContent='';};
+
+/* ---------------- obstacle view (from g1_dashboard_v4), centred on the robot ---------------- */
+const OB={data:null,msg:'',yaw:0,tilt:store.get('obst.tilt',0.95),zoom:store.get('obst.zoom',1),range:store.get('obst.range',5),dirty:true};
+const obCanvas=$('#obst');
+$('#ob-range').value=String(OB.range);$('#ob-floor').checked=store.get('obst.floor',false);
+$('#ob-cbar').style.background='linear-gradient(90deg,'+TURBO.join(',')+')';
+function obSyncTools(){$('#ob-mode').textContent=OB.tilt<0.05?'3D':'Top';$('#ob-far').textContent=OB.range+' m';}
+obSyncTools();
+let obBusy=false;
+async function pollObst(){if(obBusy)return;obBusy=true;try{let r;try{r=await fetch('/api/obstacles?range='+OB.range);}catch(e){OB.msg='No connection';OB.dirty=true;return;}
+  if(!r.ok){OB.msg=(await r.json().catch(()=>({}))).error||('HTTP '+r.status);OB.data=null;OB.dirty=true;return;}
+  const buf=await r.arrayBuffer();if(buf.byteLength<28)return;const dv=new DataView(buf);
+  const n=dv.getUint32(0,true),ns=dv.getUint32(4,true),floor=dv.getFloat32(8,true),clear=dv.getFloat32(12,true),maxh=dv.getFloat32(16,true),radius=dv.getFloat32(20,true),age=dv.getFloat32(24,true);
+  if(buf.byteLength<28+n*7+ns*2)return;
+  OB.data={n,ns,floor,clear,maxh,radius,age,pts:new Int16Array(buf,28,n*3),sec:new Uint16Array(buf,28+n*6,ns),flags:new Uint8Array(buf,28+n*6+ns*2,n)};OB.msg=age<0?'No LiDAR scan received yet':'';OB.dirty=true;}
+  finally{obBusy=false;}}
+setInterval(pollObst,250);pollObst();
+/* Body frame: x forward, y left, z up (from the floor).  Forward is up on the screen at yaw 0. */
+function obCamera(w,hh){const D=2.2*OB.range+4,ct=Math.cos(OB.tilt),st=Math.sin(OB.tilt),cy=Math.cos(OB.yaw),sy=Math.sin(OB.yaw);
+  const S=Math.min(w,hh)/(2.3*OB.range)*OB.zoom,ox=w/2,oy=hh*(0.5+0.1*st);
+  return(x,y,z)=>{const xr=cy*x+sy*y,yr=-sy*x+cy*y,u=-yr,Y=xr*ct+z*st,Z=D+xr*st-z*ct;if(Z<0.5)return null;const k=S*D/Z;return[ox+u*k,oy-Y*k,k];};}
+function obLine(x,P,pts,close){let started=false;x.beginPath();for(const p of pts){const q=P(...p);if(!q){started=false;continue;}if(started)x.lineTo(q[0],q[1]);else{x.moveTo(q[0],q[1]);started=true;}}if(close)x.closePath();x.stroke();}
+function obDanger(d){return d<0.5?'#ef4444':d<1.0?'#f97316':d<2.0?'#facc15':'#4ade80';}
+function drawObst(){const[x,w,hh]=setupCanvas(obCanvas);x.fillStyle='#000';x.fillRect(0,0,w,hh);const P=obCamera(w,hh),R=OB.range,D=OB.data;
+  x.lineWidth=1;const step=R<=3?0.5:1;
+  for(let r=step;r<=R+1e-6;r+=step){x.strokeStyle=Math.abs(r-Math.round(r))<1e-6?'rgba(255,255,255,.22)':'rgba(255,255,255,.1)';obLine(x,P,Array.from({length:97},(_,i)=>{const a=i/96*2*Math.PI;return[r*Math.cos(a),r*Math.sin(a),0];}),false);
+    if(Math.abs(r-Math.round(r))<1e-6){const q=P(r*Math.cos(-0.6),r*Math.sin(-0.6),0);if(q){x.fillStyle='rgba(255,255,255,.55)';x.font='11px system-ui';x.fillText(r+' m',q[0]+3,q[1]-3);}}}
+  x.strokeStyle='rgba(255,255,255,.12)';for(let i=0;i<8;i++){const a=i*Math.PI/4;obLine(x,P,[[0.3*Math.cos(a),0.3*Math.sin(a),0],[R*Math.cos(a),R*Math.sin(a),0]],false);}
+  let nearest=null;
+  if(D&&D.ns){const ns=D.ns,da=2*Math.PI/ns,dist=i=>D.sec[i]===65535?Infinity:D.sec[i]/100;
+    x.fillStyle='rgba(74,222,128,.07)';x.beginPath();let first=true;for(let i=0;i<=ns;i++){const k=i%ns,a=-Math.PI+(k+0.5)*da,d=Math.min(R,dist(k)),q=P(d*Math.cos(a),d*Math.sin(a),0);if(!q)continue;first?x.moveTo(q[0],q[1]):x.lineTo(q[0],q[1]);first=false;}x.closePath();x.fill();
+    x.lineWidth=3;x.lineCap='round';
+    for(let i=0;i<ns;i++){const d=dist(i);if(!(d<=R))continue;if(!nearest||d<nearest.d)nearest={d,a:-Math.PI+(i+0.5)*da};x.strokeStyle=obDanger(d);
+      const a0=-Math.PI+i*da,seg=[];for(let j=0;j<=4;j++){const a=a0+da*j/4;seg.push([d*Math.cos(a),d*Math.sin(a),0]);}obLine(x,P,seg,false);}
+    x.lineCap='butt';
+    const showFloor=$('#ob-floor').checked,buckets=Array.from({length:33},()=>[]);
+    for(let i=0;i<D.n;i++){const px=D.pts[3*i]/100,py=D.pts[3*i+1]/100,pz=D.pts[3*i+2]/100-D.floor,obs=D.flags[i];if(!obs&&!showFloor)continue;
+      const q=P(px,py,pz);if(!q)continue;const r=Math.hypot(px,py);buckets[obs?Math.round((1-Math.min(1,r/R))*31):32].push(q);}
+    for(let b=0;b<33;b++){const list=buckets[b];if(!list.length)continue;x.fillStyle=b===32?'rgba(140,160,200,.35)':TURBO[b];
+      for(const q of list){const s=Math.max(1.3,Math.min(4,0.03*q[2]));x.fillRect(q[0]-s/2,q[1]-s/2,s,s);}}}
+  x.strokeStyle='#d97757';x.lineWidth=2;obLine(x,P,Array.from({length:33},(_,i)=>{const a=i/32*2*Math.PI;return[0.12*Math.cos(a),0.24*Math.sin(a),0];}),true);
+  x.lineWidth=3;obLine(x,P,[[0,0,0],[0,0,1.3]],false);const head=P(0,0,1.3);if(head){x.fillStyle=x.strokeStyle;x.beginPath();x.arc(head[0],head[1],Math.max(3,0.09*head[2]),0,7);x.fill();}
+  x.lineWidth=2;obLine(x,P,[[0.15,0,0],[0.65,0,0]],false);obLine(x,P,[[0.5,0.09,0],[0.65,0,0],[0.5,-0.09,0]],false);
+  const hud=$('#ob-hud');hud.innerHTML='';const line=(t,col)=>hud.append(h('span',{style:col?`color:${col}`:''},t));
+  if(OB.msg)line(OB.msg);else if(D){if(nearest){const deg=Math.round(nearest.a*180/Math.PI);line(`nearest obstacle ${fmt(nearest.d)} m · ${deg===0?'ahead':Math.abs(deg)+'° '+(deg>0?'left':'right')}${Math.abs(deg)>90?' (behind)':''}`,obDanger(nearest.d));}
+    else line(`no obstacle within ${R} m`,'#4ade80');
+    line(`${D.n} points · band ${fmt(D.clear,2)}–${fmt(D.maxh,1)} m above floor · scan ${fmt(D.age,1)} s old`);}}
+(function obLoop(){if(OB.dirty){OB.dirty=false;try{drawObst();}catch(e){console.error(e);}}requestAnimationFrame(obLoop);})();
+new ResizeObserver(()=>{OB.dirty=true;}).observe(obCanvas);
+obCanvas.addEventListener('pointerdown',e=>{e.preventDefault();obCanvas.setPointerCapture(e.pointerId);obCanvas.classList.add('drag');let lx=e.clientX,ly=e.clientY;
+  const move=ev=>{OB.yaw+=(ev.clientX-lx)*0.008;OB.tilt=Math.max(0,Math.min(1.45,OB.tilt-(ev.clientY-ly)*0.006));lx=ev.clientX;ly=ev.clientY;obSyncTools();OB.dirty=true;};
+  const up=()=>{obCanvas.classList.remove('drag');obCanvas.removeEventListener('pointermove',move);obCanvas.removeEventListener('pointerup',up);obCanvas.removeEventListener('pointercancel',up);store.set('obst.tilt',OB.tilt);};
+  obCanvas.addEventListener('pointermove',move);obCanvas.addEventListener('pointerup',up);obCanvas.addEventListener('pointercancel',up);});
+obCanvas.addEventListener('wheel',e=>{e.preventDefault();OB.zoom=Math.max(0.3,Math.min(8,OB.zoom*Math.exp(-e.deltaY*0.0015)));store.set('obst.zoom',OB.zoom);OB.dirty=true;},{passive:false});
+obCanvas.addEventListener('dblclick',()=>{OB.yaw=0;OB.tilt=0.95;OB.zoom=1;store.set('obst.tilt',OB.tilt);store.set('obst.zoom',1);obSyncTools();OB.dirty=true;});
+$('#ob-mode').onclick=()=>{OB.tilt=OB.tilt<0.05?0.95:0;if(OB.tilt===0)OB.yaw=0;store.set('obst.tilt',OB.tilt);obSyncTools();OB.dirty=true;};
+$('#ob-range').onchange=e=>{OB.range=+e.target.value;store.set('obst.range',OB.range);obSyncTools();OB.dirty=true;pollObst();};
+$('#ob-floor').onchange=e=>{store.set('obst.floor',e.target.checked);OB.dirty=true;};
+
+/* ---------------- recognition view: camera stream + detector boxes ---------------- */
+const cam=$('#cam');let REC={detections:[]};
+cam.onload=()=>{$('#cam-ph').style.display='none';drawRec();};
+cam.onerror=()=>{$('#cam-ph').style.display='flex';$('#cam-ph').textContent='No camera stream (is the RealSense streamer running?) — retrying…';setTimeout(()=>{cam.src='/api/camera.mjpg?'+Date.now();},3000);};
+cam.src='/api/camera.mjpg';
+function imageRect(img,w,hh){const iw=img.naturalWidth||4,ih=img.naturalHeight||3,s=Math.min(w/iw,hh/ih),rw=iw*s,rh=ih*s;return{x:(w-rw)/2,y:(hh-rh)/2,w:rw,h:rh};}
+function chip(x,px,py,text,color){x.font='600 12px system-ui';const w=x.measureText(text).width+10;x.fillStyle='rgba(0,0,0,.6)';x.fillRect(px,py,w,18);x.fillStyle=color||'#fff';x.fillText(text,px+5,py+13);}
+function drawRec(){const c=$('#ov'),[x,w,hh]=setupCanvas(c);x.clearRect(0,0,w,hh);const r=imageRect(cam,w,hh);
+  for(const d of REC.detections||[]){const[a,b,c2,d2]=d.box,bx=r.x+a*r.w,by=r.y+b*r.h,bw=(c2-a)*r.w,bh=(d2-b)*r.h;x.strokeStyle='#4ade80';x.lineWidth=2;x.strokeRect(bx,by,bw,bh);
+    chip(x,bx,Math.max(r.y,by-18),`${d.label} ${Math.round(d.score*100)}%${d.distance_m!=null?' · '+d.distance_m+' m':''}`,'#4ade80');}}
+new ResizeObserver(drawRec).observe($('#ov'));
+async function pollRec(){try{REC=await api('/api/recognition');$('#rec-msg').textContent=REC.message+(REC.fps?` · ${REC.fps} Hz`:'');
+  const ch=$('#chips');ch.innerHTML='';for(const d of REC.detections)ch.append(h('span',{},h('b',{},d.label),` ${Math.round(d.score*100)}%${d.distance_m!=null?' · '+d.distance_m+' m':''}`));
+  if(!REC.detections.length)ch.append(h('span',{class:'muted',style:'border:0'},'Nothing recognized in view.'));
+  if(document.activeElement!==$('#rec-words'))$('#rec-words').value=REC.keywords.join(', ');drawRec();}catch(e){$('#rec-msg').textContent=e.message;}}
+setInterval(pollRec,400);pollRec();
+loadSettings();
+</script>
+</body>
+</html>

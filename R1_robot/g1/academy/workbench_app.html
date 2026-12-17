@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G1 Workbench</title>
+<style>
+:root {
+  --bg: #12151a; --panel: #1b2027; --panel2: #232a33; --line: #313a46; --text: #e6e9ee; --muted: #8c96a3;
+  --accent: #4ea1ff; --ok: #3ecf8e; --warn: #f2b84b; --err: #ff5d5d; --btn: #2b3440; --btnh: #36414f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 8px 14px; background: #0d1014; border-bottom: 1px solid var(--line); }
+header h1 { font-size: 16px; margin: 0 8px 0 0; font-weight: 600; }
+.badge { padding: 2px 8px; border-radius: 10px; background: var(--panel2); color: var(--muted); font-size: 12px; white-space: nowrap; }
+.badge.ok { color: #0b1a12; background: var(--ok); } .badge.warn { color: #221800; background: var(--warn); }
+.badge.err { color: #fff; background: var(--err); } .badge.sim { color: #fff; background: #7a5cff; }
+#task { flex: 1; min-width: 180px; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button { background: var(--btn); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px;
+  font: inherit; cursor: pointer; }
+button:hover { background: var(--btnh); } button:disabled { opacity: .45; cursor: default; }
+button.primary { background: #1f5fae; border-color: #2c72c7; } button.primary:hover { background: #2a6fc2; }
+button.go { background: #1e7a52; border-color: #27935f; } button.go:hover { background: #24905f; }
+#stop { background: #c62828; border-color: #e53935; font-weight: 700; padding: 8px 22px; letter-spacing: .05em; }
+#stop:hover { background: #e53935; }
+#continue { background: var(--warn); color: #221800; font-weight: 600; display: none; }
+main { display: grid; grid-template-columns: minmax(360px, 1.15fr) minmax(320px, 1fr) minmax(300px, .9fr); gap: 12px; padding: 12px; }
+@media (max-width: 1250px) { main { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; padding: 8px; } }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+section h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+input, select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; font: inherit; min-width: 0; }
+input[type=number] { width: 72px; } input.grow { flex: 1; min-width: 120px; }
+label { color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+#cam { width: 100%; aspect-ratio: 4 / 3; background: #000; border-radius: 6px; display: block; cursor: crosshair; object-fit: contain; }
+.small { font-size: 12px; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+td, th { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
+tr.sel td { background: #1d3a26; } tr.click { cursor: pointer; } tr.click:hover td { background: var(--panel2); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+#log { height: 220px; overflow: auto; background: #0e1116; border-radius: 6px; padding: 6px; }
+#log div { white-space: pre-wrap; word-break: break-word; } .l-warn { color: var(--warn); } .l-error { color: var(--err); }
+#chat { height: 190px; overflow: auto; background: #0e1116; border-radius: 6px; padding: 6px; }
+.msg { margin: 3px 0; padding: 4px 8px; border-radius: 8px; max-width: 92%; }
+.msg.user { background: #1f3f66; margin-left: auto; } .msg.robot { background: var(--panel2); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.grid3 button { padding: 8px 4px; }
+.plan { background: var(--panel2); border-radius: 6px; padding: 8px; font-size: 13px; }
+.plan .bad { color: var(--err); } .plan .good { color: var(--ok); }
+details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margin: 4px 0; }
+.big { font-size: 15px; padding: 9px 14px; }
+.hands { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 12.5px; }
+.err-text { color: var(--err); }
+#settings input { width: 100%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>G1 Workbench</h1>
+  <span id="b-mode" class="badge">…</span>
+  <span id="b-arms" class="badge">arms</span>
+  <span id="b-cam" class="badge">camera</span>
+  <span id="b-wb" class="badge">workbench</span>
+  <span id="task">idle</span>
+  <button id="continue" onclick="api('/api/continue')">Continue ▶</button>
+  <button id="stop" onclick="api('/api/stop')" title="Esc">STOP</button>
+</header>
+<main>
+  <div class="col">
+    <section>
+      <h2>Camera <span class="small">click an object to select it</span></h2>
+      <img id="cam" alt="camera" src="/api/stream.mjpg">
+      <div class="row">
+        <button class="primary" onclick="scan()">Scan desk</button>
+        <input id="kw" class="grow" placeholder="keywords, e.g. cup, screwdriver" onkeydown="if(event.key==='Enter')detect()">
+        <button onclick="detect()">Detect</button>
+      </div>
+      <div class="row">
+        <input id="q" class="grow" placeholder="Ask the vision model about the image" onkeydown="if(event.key==='Enter')describe()">
+        <button onclick="describe()">Ask</button>
+      </div>
+    </section>
+    <section>
+      <h2>Objects on the desk</h2>
+      <table><thead><tr><th>#</th><th>label</th><th>centre x, y (m)</th><th>top z</th><th>size cm</th><th>axis</th></tr></thead>
+        <tbody id="objects"><tr><td colspan="6" class="small">Scan the desk or detect a keyword.</td></tr></tbody></table>
+    </section>
+  </div>
+
+  <div class="col">
+    <section>
+      <h2>Grasp from above</h2>
+      <div class="row">
+        <button class="go big" onclick="api('/api/workbench')">Workbench pose</button>
+        <label>hand <select id="g-side"><option value="auto">auto</option><option value="left">left</option><option value="right">right</option></select></label>
+        <label><input type="checkbox" id="step"> step mode</label>
+      </div>
+      <div class="row">
+        <button class="primary" onclick="api('/api/plan',{side:val('g-side')})">Plan grasp</button>
+        <button class="go" id="btn-exec" onclick="api('/api/grasp',{step_mode:chk('step')})">Execute plan</button>
+        <button onclick="api('/api/place',{step_mode:chk('step')})">Put back</button>
+      </div>
+      <div class="row">
+        <input id="g-obj" class="grow" placeholder="object (empty = nearest on the desk)" onkeydown="if(event.key==='Enter')grab()">
+        <button class="go" onclick="grab()">Grab (find + plan + execute)</button>
+      </div>
+      <div id="plan" class="plan small">No plan. Select an object, then Plan grasp. The plan starts from the workbench pose.</div>
+    </section>
+    <section>
+      <h2>AI control</h2>
+      <div id="chat"></div>
+      <div class="row">
+        <input id="ai" class="grow" placeholder="e.g. grab the red box with the right hand / greif den Becher" onkeydown="if(event.key==='Enter')chat()">
+        <button class="primary" onclick="chat()">Send</button>
+      </div>
+      <div class="row"><label><input type="checkbox" id="ai-auto"> execute without asking</label></div>
+      <div id="pending"></div>
+    </section>
+    <section>
+      <h2>Log</h2>
+      <div id="log" class="mono"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section>
+      <h2>Upper body</h2>
+      <div class="row">
+        <select id="poses" class="grow"></select>
+        <select id="pose-side"><option value="both">both</option><option value="left">left</option><option value="right">right</option></select>
+        <button onclick="api('/api/pose',{name:val('poses'),side:val('pose-side')})">Go</button>
+      </div>
+      <div class="row">
+        <button onclick="api('/api/arms',{action:'engage'})">Engage arms</button>
+        <button onclick="if(confirm('Release the arms? They drop to the robot\'s default pose.'))api('/api/arms',{action:'release'})">Release arms</button>
+      </div>
+      <div class="row">
+        <input id="pose-name" class="grow" placeholder="name for the current pose">
+        <button onclick="savePose()">Save pose</button>
+      </div>
+      <details><summary>Joints</summary><table><tbody id="joints"></tbody></table></details>
+    </section>
+    <section>
+      <h2>IK (palm)</h2>
+      <div class="row">
+        <label>hand <select id="ik-side"><option value="right">right</option><option value="left">left</option></select></label>
+        <label>step <input id="ik-step" type="number" value="2" step="0.5" min="0.5" max="10"> cm</label>
+        <label><input id="ik-rstep" type="number" value="10" step="5" min="1" max="30"> deg</label>
+      </div>
+      <div class="grid3">
+        <button onclick="jog(0,1)">X+ fwd</button><button onclick="jog(1,1)">Y+ left</button><button onclick="jog(2,1)">Z+ up</button>
+        <button onclick="jog(0,-1)">X− back</button><button onclick="jog(1,-1)">Y− right</button><button onclick="jog(2,-1)">Z− down</button>
+        <button onclick="jog(3,1)">roll+</button><button onclick="jog(4,1)">pitch+</button><button onclick="jog(5,1)">yaw+</button>
+        <button onclick="jog(3,-1)">roll−</button><button onclick="jog(4,-1)">pitch−</button><button onclick="jog(5,-1)">yaw−</button>
+      </div>
+      <div class="row small" id="palms"></div>
+      <div class="row">
+        <input id="gx" type="number" step="0.01" placeholder="x"><input id="gy" type="number" step="0.01" placeholder="y">
+        <input id="gz" type="number" step="0.01" placeholder="z">
+        <label><input type="checkbox" id="g-down"> palm down</label>
+        <button onclick="goto()">Go</button>
+      </div>
+    </section>
+    <section>
+      <h2>Hands</h2>
+      <div class="hands">
+        <div><b>Left</b> <span id="h-left" class="small"></span>
+          <div class="row"><button onclick="hand('left','open')">Open</button><button onclick="hand('left','close')">Close</button></div>
+          <div class="row"><input type="range" id="grip-left" min="0" max="100" value="50"><button onclick="hand('left','grip')">Grip</button></div>
+        </div>
+        <div><b>Right</b> <span id="h-right" class="small"></span>
+          <div class="row"><button onclick="hand('right','open')">Open</button><button onclick="hand('right','close')">Close</button></div>
+          <div class="row"><input type="range" id="grip-right" min="0" max="100" value="50"><button onclick="hand('right','grip')">Grip</button></div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Settings</h2>
+      <details><summary>Grasp geometry and motion</summary><div id="settings" class="kv"></div>
+        <div class="row"><button onclick="saveSettings()">Save settings</button></div></details>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const val = id => $(id).value, chk = id => $(id).checked;
+let S = null, lastLog = 0;
+const JN = ["shoulder_pitch","shoulder_roll","shoulder_yaw","elbow","wrist_roll","wrist_pitch","wrist_yaw"];
+const WAIST = {12: "waist_yaw", 13: "waist_roll", 14: "waist_pitch"};
+const APP_SETTINGS = {move_speed: 0.5, descend_speed: 0.25, pose_speed: 0.5, grip_force: 300, preshape_thumb_rotation: 500,
+                      hold_force_threshold: 120, include_waist: true};
+
+async function api(path, body) {
+  try {
+    const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+    const j = await r.json();
+    if (!j.ok && j.error) toast(j.error, true);
+    return j;
+  } catch (e) { toast(String(e), true); }
+}
+function toast(text, bad) { const d = document.createElement('div'); d.className = bad ? 'l-error' : ''; d.textContent = '! ' + text; $('log').appendChild(d); $('log').scrollTop = 1e9; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const f2 = v => (v >= 0 ? '+' : '') + Number(v).toFixed(2), f3 = v => (v >= 0 ? '+' : '') + Number(v).toFixed(3);
+
+function scan() { api('/api/scan'); }
+function detect() { api('/api/detect', {keywords: val('kw')}); }
+function describe() { api('/api/describe', {question: val('q')}); $('q').value = ''; }
+function grab() { api('/api/grab', {object: val('g-obj'), side: val('g-side'), step_mode: chk('step')}); }
+function hand(side, action) { api('/api/hand', {side, action, percent: Number(val('grip-' + side))}); }
+function savePose() { const n = val('pose-name').trim(); if (n) api('/api/save_pose', {name: n}).then(loadPoses); }
+function jog(axis, sign) {
+  const b = {side: val('ik-side')}, k = ['dx','dy','dz','droll','dpitch','dyaw'][axis];
+  b[k] = axis < 3 ? sign * Number(val('ik-step')) / 100 : sign * Number(val('ik-rstep')) * Math.PI / 180;
+  api('/api/ik', b);
+}
+function goto() {
+  const xyz = ['gx','gy','gz'].map(id => Number(val(id)));
+  if (xyz.some(isNaN) || ['gx','gy','gz'].some(id => val(id) === '')) return toast('enter x, y, z (m, torso frame)', true);
+  api('/api/ik', {side: val('ik-side'), xyz, palm_down: chk('g-down')});
+}
+async function chat() {
+  const text = val('ai').trim(); if (!text) return;
+  $('ai').value = '';
+  $('pending').innerHTML = '<span class="small">thinking…</span>';
+  const j = await api('/api/chat', {text, auto: chk('ai-auto'), step_mode: chk('step')});
+  if (j && j.source) toast('AI plan via ' + j.source, false);
+}
+function joint(j, d) { api('/api/joint', {joint: j, delta: d}); }
+
+async function loadPoses() {
+  const r = await (await fetch('/api/poses')).json();
+  $('poses').innerHTML = r.poses.map(p => `<option ${p === r.workbench ? 'selected' : ''}>${esc(p)}</option>`).join('');
+}
+async function loadSettings() {
+  const r = await (await fetch('/api/settings')).json();
+  const g = r.grasp, a = Object.assign({}, APP_SETTINGS, r.app);
+  delete a.grasp;
+  let h = '';
+  for (const [k, v] of Object.entries(a)) h += `<label>${k}</label><input data-kind="app" data-key="${k}" value="${esc(v)}">`;
+  for (const [k, v] of Object.entries(g)) h += `<label>${k}</label><input data-kind="grasp" data-key="${k}" value="${esc(Array.isArray(v) ? v.join(', ') : v)}">`;
+  $('settings').innerHTML = h;
+}
+function saveSettings() {
+  const body = {app: {}, grasp: {}};
+  document.querySelectorAll('#settings input').forEach(i => {
+    let v = i.value.trim();
+    if (i.dataset.kind === 'app') v = (v === 'true' || v === 'false') ? v === 'true' : (isNaN(Number(v)) ? v : Number(v));
+    body[i.dataset.kind][i.dataset.key] = v;
+  });
+  api('/api/settings', body).then(loadSettings);
+}
+
+$('cam').addEventListener('click', e => {
+  const img = $('cam'), r = img.getBoundingClientRect();
+  const nw = img.naturalWidth || 640, nh = img.naturalHeight || 480;
+  const scale = Math.min(r.width / nw, r.height / nh), ox = (r.width - nw * scale) / 2, oy = (r.height - nh * scale) / 2;
+  const u = (e.clientX - r.left - ox) / scale, v = (e.clientY - r.top - oy) / scale;
+  if (u >= 0 && v >= 0 && u < nw && v < nh) api('/api/select', {u, v});
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') api('/api/stop'); });
+
+function render(s) {
+  S = s;
+  $('b-mode').textContent = s.mode === 'sim' ? 'SIMULATION' : 'ROBOT';
+  $('b-mode').className = 'badge ' + (s.mode === 'sim' ? 'sim' : 'warn');
+  $('b-arms').textContent = s.engaged ? 'arms engaged' : 'arms not engaged';
+  $('b-arms').className = 'badge ' + (s.engaged ? 'ok' : '');
+  $('b-cam').textContent = s.camera.ok ? 'camera' : 'no camera';
+  $('b-cam').className = 'badge ' + (s.camera.ok ? 'ok' : 'err');
+  $('b-cam').title = s.camera.error || '';
+  $('b-wb').textContent = s.at_workbench ? 'at workbench' : 'not at workbench';
+  $('b-wb').className = 'badge ' + (s.at_workbench ? 'ok' : '');
+  const t = s.task;
+  let tt = 'idle';
+  if (t) tt = t.done ? `${t.name}: ${t.error ? 'failed – ' + t.error : 'done'}` : `${t.name} – ${t.phase || '…'} (${t.seconds}s)`;
+  if (s.blockers.length) tt = s.blockers.join('; ') + ' | ' + tt;
+  if (s.pose_error) tt = 'joint state: ' + s.pose_error + ' | ' + tt;
+  $('task').textContent = tt; $('task').title = tt;
+  $('task').style.color = t && !t.done ? 'var(--text)' : (t && t.error ? 'var(--err)' : 'var(--muted)');
+  $('continue').style.display = t && t.waiting ? 'inline-block' : 'none';
+  if (t && t.waiting) $('continue').textContent = 'Continue: ' + t.waiting + ' ▶';
+
+  // objects
+  $('objects').innerHTML = s.objects.length ? s.objects.map((o, i) =>
+    `<tr class="click ${i === s.selected ? 'sel' : ''}" onclick="api('/api/select',{index:${i}})"><td>${i}</td><td>${esc(o.label)}</td>
+     <td>${f2(o.center[0])}, ${f2(o.center[1])}</td><td>${f3(o.top_z)}</td>
+     <td>${(o.length*100).toFixed(0)}×${(o.width*100).toFixed(0)}×${(o.height*100).toFixed(0)}</td><td>${o.yaw_deg.toFixed(0)}°</td></tr>`).join('')
+    : '<tr><td colspan="6" class="small">Scan the desk or detect a keyword.</td></tr>';
+
+  // plan
+  const p = s.plan;
+  if (!p) $('plan').innerHTML = s.grasped ? `<span class="good">Holding an object in the ${s.grasped_side} hand.</span> Put back returns it.`
+     : 'No plan. Select an object, then Plan grasp. The plan starts from the workbench pose.';
+  else {
+    let h = `<div class="${p.ok ? 'good' : 'bad'}">${esc(p.message)}</div>`;
+    if (p.ok) h += `<div class="kv mono" style="margin-top:6px">
+      <span>pre-grasp</span><span>${p.pre_grasp.xyz.map(f3).join(', ')}</span>
+      <span>grasp</span><span>${p.grasp.xyz.map(f3).join(', ')}  fingers ${p.grasp.finger_yaw_deg}°</span>
+      <span>lift</span><span>${p.lift.xyz.map(f3).join(', ')}</span>
+      <span>waypoints</span><span>${Object.entries(p.segments).map(([k, v]) => k + ' ' + v).join(', ')}</span>
+      <span>planning</span><span>${p.seconds} s, ${p.ik_calls} IK</span></div>`;
+    if (p.warnings.length) h += `<div class="l-warn">${p.warnings.map(esc).join('<br>')}</div>`;
+    h += `<details><summary>candidates (${p.candidates.length})</summary><table><tr><th>hand</th><th>fingers</th><th>tilt</th><th>cost</th><th>result</th></tr>` +
+      p.candidates.map(c => `<tr><td>${c.side}</td><td>${c.yaw_deg}°</td><td>${c.pitch_deg}°</td><td>${c.cost ?? ''}</td><td>${esc(c.reason)}</td></tr>`).join('') + '</table></details>';
+    if (s.grasped) h = `<div class="good">Holding an object in the ${s.grasped_side} hand.</div>` + h;
+    $('plan').innerHTML = h;
+  }
+  $('btn-exec').disabled = !(p && p.ok);
+
+  // chat
+  const c = $('chat'), atEnd = c.scrollTop + c.clientHeight >= c.scrollHeight - 5;
+  c.innerHTML = s.chat.map(m => `<div class="msg ${m.role}">${esc(m.text)}</div>`).join('');
+  if (atEnd) c.scrollTop = 1e9;
+  if (s.pending_actions.length) {
+    $('pending').innerHTML = '<div class="plan"><b>Planned actions</b><ol style="margin:4px 0 6px 18px;padding:0">' +
+      s.pending_actions.map(a => `<li class="mono">${esc(a.action)} ${esc(JSON.stringify(a.args || {}))}</li>`).join('') +
+      '</ol><button class="go" onclick="api(\'/api/chat/execute\',{step_mode:chk(\'step\')})">Execute</button> <button onclick="api(\'/api/stop\')">Discard</button></div>';
+  } else if ($('pending').textContent !== 'thinking…') $('pending').innerHTML = '';
+
+  // joints
+  let jh = '';
+  const row = (j, name) => `<tr><td>${j}</td><td>${name}</td><td class="mono">${f3(s.joints[j] ?? 0)}</td>
+    <td><button onclick="joint(${j},-0.05)">−</button> <button onclick="joint(${j},0.05)">+</button></td></tr>`;
+  for (const j of [12, 13, 14]) jh += row(j, WAIST[j]);
+  for (let i = 0; i < 7; i++) jh += row(15 + i, 'L ' + JN[i]);
+  for (let i = 0; i < 7; i++) jh += row(22 + i, 'R ' + JN[i]);
+  if (!document.activeElement || !document.activeElement.closest('#joints')) $('joints').innerHTML = jh;
+
+  $('palms').textContent = ['left', 'right'].filter(k => s.palms[k]).map(k =>
+    `${k} palm ${s.palms[k].map(f3).join(', ')} m, fingers ${s.finger_yaw_deg[k]}°`).join('  |  ');
+  for (const side of ['left', 'right']) {
+    const h = s.hands[side];
+    $('h-' + side).textContent = !h ? '' : h.ok ? `${h.kind} · angles ${(h.angles || []).join(' ')} · force ${(h.forces || []).join(' ')}`
+      : `${h.kind}${h.error ? ' · ' + h.error : ''}`;
+  }
+
+  // log
+  const L = $('log'), end = L.scrollTop + L.clientHeight >= L.scrollHeight - 5;
+  for (const e of s.logs) {
+    if (e.t <= lastLog) continue;
+    lastLog = e.t;
+    const d = document.createElement('div');
+    d.className = 'l-' + e.level;
+    d.textContent = new Date(e.t * 1000).toLocaleTimeString() + '  ' + e.text;
+    L.appendChild(d);
+  }
+  while (L.childNodes.length > 400) L.removeChild(L.firstChild);
+  if (end) L.scrollTop = 1e9;
+}
+
+async function poll() {
+  try { render(await (await fetch('/api/state')).json()); } catch (e) { $('task').textContent = 'no connection to the app'; }
+  setTimeout(poll, 400);
+}
+loadPoses(); loadSettings(); poll();
+</script>
+</body>
+</html>

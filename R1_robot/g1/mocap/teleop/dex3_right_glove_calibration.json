@@ -1,0 +1,28 @@
+{
+  "channels": [
+    {
+      "name": "thumb",
+      "signal": "ThumbMid.y",
+      "open": -5.81172098335957,
+      "closed": -44.40254375974368
+    },
+    {
+      "name": "index",
+      "signal": "index",
+      "open": 19.282754983050783,
+      "closed": 142.07416331385116
+    },
+    {
+      "name": "middle",
+      "signal": "middle",
+      "open": 5.834786757262167,
+      "closed": 169.13678689698583
+    },
+    {
+      "name": "thumb_rotation",
+      "signal": "ThumbUnder.x",
+      "open": -5.0599337172468415,
+      "closed": 19.871189283667178
+    }
+  ]
+}

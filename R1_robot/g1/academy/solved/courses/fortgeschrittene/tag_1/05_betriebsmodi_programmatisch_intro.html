@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betriebsmodi und praktische Aufgabe</title>
+<style>
+:root{--ink:#1d2433;--muted:#5b6475;--line:#d9dee7;--bg:#f6f7f9;--accent:#0b6bcb;--accent-soft:#e7f1fc;
+--warn:#b45309;--warn-soft:#fff4e5;--danger:#b42318;--danger-soft:#fdecea;--ok:#067647;--ok-soft:#e8f6ee}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:960px;margin:0 auto;padding:32px 28px 64px;background:#fff;min-height:100vh}
+header.top{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}
+.crumb{color:var(--muted);font-size:14px;letter-spacing:.02em;text-transform:uppercase}
+h1{font-size:30px;line-height:1.25;margin:6px 0 10px}
+h2{font-size:21px;margin:34px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:22px 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.lead{font-size:18px;color:var(--muted);margin:0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg)}
+pre.code{background:#0f1720;color:#e6edf3;padding:12px 14px;border-radius:6px;overflow:auto;font-size:14px;line-height:1.45}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.92em}
+:not(pre)>code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:4px;margin:14px 0}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.danger{border-color:var(--danger);background:var(--danger-soft)}
+.box.ok{border-color:var(--ok);background:var(--ok-soft)}
+figure{margin:16px 0;text-align:center}
+figure img{border:1px solid var(--line);border-radius:6px}
+figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+ol.units{padding-left:0;list-style:none;counter-reset:u}
+ol.units>li{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+ol.units .t{font-weight:600}
+.files{font-size:14px;color:var(--muted)}
+footer{margin-top:48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="crumb">G1 Academy – Fortgeschrittene · Tag 1 · Einheit 05</div>
+<h1>Betriebsmodi und praktische Aufgabe</h1>
+<p class="lead">Programmatischer, abgesicherter Moduswechsel mit Bestätigung und Zeitlimit.</p>
+<div class="meta"><span class="chip">Praxis</span><span class="chip">60 min</span></div>
+</header>
+<h2>Lernziele</h2><ul><li>Moduswechsel als Funktion mit Rückmeldung (Warten auf die FSM-ID) implementieren.</li><li>Die sichere Modusleiter im Code erzwingen.</li><li>Fehlerfälle (Zeitüberschreitung, unerlaubter Sprung) sauber behandeln.</li><li>Den Moduswechsel mit KI-Hilfe in das eigene Dashboard integrieren.</li></ul>
+<h2>Befehl ≠ Zustand</h2><p><code>g1.prepare_mode()</code> <em>sendet</em> nur den Wunsch. Ob der Roboter wirklich in prepare ist, zeigt erst <code>g1.get_fsm()</code>. Robuste Programme warten deshalb auf die Bestätigung – mit Zeitlimit.</p><table><thead><tr><th>Modus</th><th>Methode</th><th>Erwartete FSM-ID</th></tr></thead><tbody><tr><td>damp</td><td><code>damp_mode()</code></td><td>1</td></tr><tr><td>prepare</td><td><code>prepare_mode()</code></td><td>4</td></tr><tr><td>walk</td><td><code>walk_mode(waist_locked=False)</code></td><td>501 (500 bei gesperrter Hüfte)</td></tr></tbody></table>
+<h2>Die Leiter im Code</h2><p>Erlaubt sind nur Schritte <strong>eine Stufe nach oben</strong> oder <strong>jederzeit nach damp</strong>:</p><pre class="code"><code class="python">LEITER = [&quot;damp&quot;, &quot;prepare&quot;, &quot;walk&quot;]
+# damp -&gt; prepare -&gt; walk ;  * -&gt; damp</code></pre><div class="box warn">Der Roboter hängt am <strong>Haltegestell</strong> (oder steht gesichert), bevor ihr in <code>damp</code> oder <code>zero_torque</code> schaltet – in diesen Modi sackt er sonst in sich zusammen.</div>
+<h2>Aufgabe</h2><p class="files">Notebook: <code>05_betriebsmodi_programmatisch.ipynb</code></p><ul><li><code>warte_auf_fsm(ids, timeout)</code> schreiben.</li><li><code>wechsle_modus(ziel)</code> mit Leiter-Prüfung.</li><li>Die Leiter einmal hoch und zurück nach damp fahren.</li><li>Mit Codex Modus-Knöpfe ins Dashboard aus Einheit 04 einbauen.</li></ul>
+<h2>Sicherheit</h2><div class="box danger"><ul><li>Der Roboter hängt am <strong>Haltegestell</strong> (oder steht gesichert), bevor ihr in <code>damp</code> oder <code>zero_torque</code> schaltet – in diesen Modi sackt er sonst in sich zusammen.</li><li>Nur eine Gruppe wechselt Modi. Fernbedienung bereit.</li></ul></div>
+<footer>EF Robotics · G1 Humanoid Academy</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Task 4: Custom audio-and-light mode</title></head>
+<body><h1>Task 4: Create a safe custom mode with Codex</h1>
+<p>Create <code>custom_mode.py</code> using the local <code>sdk_wrapper.py</code>.</p>
+<ol><li>Ask Codex for exactly one <code>G1(iface="eth0", domain_id=0)</code> instance and an <code>enter_custom_mode()</code> function.</li><li>The function must call <code>g1.say("entering custom mode")</code>, then <code>g1.set_headlight("blue", intensity=60, duration_s=5)</code>, and print a status.</li><li>Before running it, check that the script has no locomotion, arm, mode-switching, or developer-mode calls.</li><li>Run <code>python custom_mode.py</code>. It should only announce the message and turn the headlight blue for about five seconds.</li></ol>
+</body></html>

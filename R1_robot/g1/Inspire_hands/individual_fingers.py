@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import time
+from contextlib import ExitStack
+from typing import Any
+
+from inspire_serial_common import (
+    CLEAR_ERROR_REGISTER,
+    FINGER_TO_IDXS,
+    HAND_CLOSE_TARGET,
+    HAND_OPEN_TARGET,
+    NullClient,
+    SerialHand,
+    add_serial_connection_args,
+    build_hand_configs,
+    normalize_hands,
+    send_target,
+)
+
+
+DEFAULT_SEQUENCE = ("thumb", "index", "middle", "ring", "little")
+
+
+def parse_fingers(value: str) -> tuple[str, ...]:
+    normalized = value.strip().lower().replace("-", "_")
+    if normalized == "all":
+        return DEFAULT_SEQUENCE
+
+    fingers = tuple(part.strip().lower().replace("-", "_") for part in normalized.split(",") if part.strip())
+    if not fingers:
+        raise argparse.ArgumentTypeError("at least one finger is required")
+
+    unknown = [finger for finger in fingers if finger not in FINGER_TO_IDXS]
+    if unknown:
+        allowed = ", ".join(("all", *DEFAULT_SEQUENCE, "thumb_bend", "thumb_rotation"))
+        raise argparse.ArgumentTypeError(f"unknown finger(s): {', '.join(unknown)}. Use one of: {allowed}")
+    return fingers
+
+
+def finger_target(finger: str, percent: float) -> list[int]:
+    alpha = max(0.0, min(100.0, float(percent))) / 100.0
+    target = list(HAND_OPEN_TARGET)
+    for idx in FINGER_TO_IDXS[finger]:
+        target[idx] = round(HAND_OPEN_TARGET[idx] + (HAND_CLOSE_TARGET[idx] - HAND_OPEN_TARGET[idx]) * alpha)
+    return target
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Move individual fingers on an Inspire hand over serial/TTY.")
+    parser.add_argument("finger", type=parse_fingers)
+    parser.add_argument("--percent", type=float, default=100.0)
+    parser.add_argument("--speed", type=int, default=200)
+    parser.add_argument("--force", type=int, default=200)
+    parser.add_argument("--hold-s", type=float, default=1.0)
+    parser.add_argument("--settle-s", type=float, default=0.6)
+    parser.add_argument("--pause-s", type=float, default=0.4)
+    parser.add_argument("--no-open-first", action="store_true")
+    parser.add_argument("--no-reopen", action="store_true")
+    add_serial_connection_args(parser)
+    return parser.parse_args()
+
+
+def move_finger(client: Any, finger: str, args: argparse.Namespace) -> None:
+    if not args.no_open_first:
+        send_target(client, HAND_OPEN_TARGET, speed=args.speed, force=args.force, dry_run=args.dry_run)
+        if args.settle_s > 0:
+            time.sleep(float(args.settle_s))
+
+    send_target(client, finger_target(finger, args.percent), speed=args.speed, force=args.force, dry_run=args.dry_run)
+    if args.hold_s > 0:
+        time.sleep(float(args.hold_s))
+
+    if not args.no_reopen:
+        send_target(client, HAND_OPEN_TARGET, speed=args.speed, force=args.force, dry_run=args.dry_run)
+        if args.settle_s > 0:
+            time.sleep(float(args.settle_s))
+
+
+def main() -> None:
+    args = parse_args()
+    hands = "both" if args.both_hands else args.hand
+    sides = normalize_hands(hands)
+    configs = build_hand_configs(args)
+
+    with ExitStack() as stack:
+        clients: dict[str, SerialHand | None] = {}
+        for side in sides:
+            config = configs[side]
+            client = (
+                stack.enter_context(
+                    SerialHand(
+                        config.port,
+                        baudrate=config.baudrate,
+                        hand_id=config.hand_id,
+                        timeout_s=config.timeout_s,
+                        write_delay_s=config.write_delay_s,
+                        verbose=args.verbose_serial,
+                    )
+                )
+                if not args.dry_run
+                else stack.enter_context(NullClient())
+            )
+            clients[side] = client
+            if client is not None:
+                client.write_single_register(CLEAR_ERROR_REGISTER, 1)
+
+        for side in sides:
+            for idx, finger in enumerate(args.finger):
+                if idx > 0 and args.pause_s > 0:
+                    time.sleep(float(args.pause_s))
+                print(f"{side}: moving {finger}")
+                move_finger(clients[side], finger, args)
+
+
+if __name__ == "__main__":
+    main()

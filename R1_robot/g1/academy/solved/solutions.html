@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>G1 Academy &mdash; Solutions Reference</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1b1f27; --muted:#5b6472; --border:#dfe3ea;
+  --accent:#2454ff; --code-bg:#eef1f6; --zebra:#f9fafc;
+  --wrapper:#0f7a3d; --wrapper-bg:#e6f6ec;
+  --repo:#1b5fd6; --repo-bg:#e8f0fe;
+  --caution:#c1272d; --caution-bg:#fdeaea;
+  --warn:#b5750a; --warn-bg:#fbf1de;
+  --add-bg:rgba(15,122,61,.13); --add-fg:#0b6b36;
+  --del-bg:rgba(193,39,45,.10); --del-fg:#a4262c;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171c; --panel:#1b1f27; --ink:#e7e9ee; --muted:#9aa3b2; --border:#2c313b;
+    --accent:#6f92ff; --code-bg:#232833; --zebra:#1f242e;
+    --wrapper:#5fd38a; --wrapper-bg:#123a24;
+    --repo:#8fb0ff; --repo-bg:#152548;
+    --caution:#ff8b8f; --caution-bg:#3a1616;
+    --warn:#e3ab53; --warn-bg:#3a2c10;
+    --add-bg:rgba(95,211,138,.16); --add-fg:#7fe3a6;
+    --del-bg:rgba(255,139,143,.14); --del-fg:#ff9a9e;
+  }
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+code, .mono{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;}
+a{color:var(--accent);}
+header.top{
+  padding:28px clamp(16px,4vw,48px) 20px; border-bottom:1px solid var(--border);
+  background:var(--panel);
+}
+header.top h1{margin:0 0 6px; font-size:1.65rem;}
+header.top p{margin:4px 0; color:var(--muted); max-width:920px;}
+.layout{display:flex; align-items:flex-start; max-width:1400px; margin:0 auto;}
+nav.toc{
+  position:sticky; top:0; align-self:flex-start; width:250px; flex:0 0 250px;
+  max-height:100vh; overflow-y:auto; padding:24px 14px 40px 20px; font-size:13px;
+}
+nav.toc a{display:block; color:var(--muted); text-decoration:none; padding:3px 0;}
+nav.toc a:hover{color:var(--accent);}
+nav.toc .grp{margin-top:14px; font-weight:700; color:var(--ink); text-transform:uppercase; font-size:11px; letter-spacing:.04em;}
+nav.toc .sub{padding-left:12px; font-size:12px;}
+main{flex:1 1 auto; min-width:0; padding:24px clamp(16px,4vw,48px) 80px;}
+section.notebook{margin-bottom:50px;}
+section.notebook > h2{
+  font-size:1.3rem; margin:0 0 4px; padding-top:10px; border-top:3px solid var(--accent);
+}
+section.notebook > .file-row{color:var(--muted); font-size:12.5px; margin:2px 0 8px;}
+section.notebook > .intro{color:var(--muted); margin:6px 0 20px; max-width:920px;}
+.task{
+  border:1px solid var(--border); border-radius:12px; background:var(--panel);
+  margin:16px 0; overflow:hidden;
+}
+.task > .task-head{padding:14px 18px 10px;}
+.task h3{margin:0 0 4px; font-size:1.05rem; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
+.task h3 .stat{font-size:11.5px; font-weight:700; font-family:ui-monospace,monospace;}
+.stat .add{color:var(--add-fg);}
+.stat .del{color:var(--del-fg);}
+.task p.desc{margin:4px 0 0; color:var(--muted); font-size:13.5px; max-width:880px;}
+.diff-wrap{overflow-x:auto; border-top:1px solid var(--border); background:var(--code-bg);}
+pre.diff{margin:0; padding:10px 0; font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; min-width:max-content;}
+.dl{display:block; padding:0 16px; white-space:pre;}
+.dl-mark{display:inline-block; width:1.4em; opacity:.55; user-select:none;}
+.dl-ctx{color:var(--ink); opacity:.68;}
+.dl-add{background:var(--add-bg); color:var(--add-fg);}
+.dl-del{background:var(--del-bg); color:var(--del-fg); text-decoration:line-through; text-decoration-color:currentColor; text-decoration-thickness:1px; opacity:.85;}
+.legend{display:flex; flex-wrap:wrap; gap:8px 18px; margin:10px 0 20px; font-size:12.5px; color:var(--muted); align-items:center;}
+.legend .sw{display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:5px;}
+.sw-add{background:var(--add-bg); border:1px solid var(--add-fg);}
+.sw-del{background:var(--del-bg); border:1px solid var(--del-fg);}
+.sw-ctx{background:var(--code-bg); border:1px solid var(--border);}
+.note{
+  background:var(--code-bg); border:1px solid var(--border); border-radius:8px;
+  padding:10px 14px; margin:10px 0; font-size:13.5px; color:var(--muted);
+}
+.note b{color:var(--ink);}
+.badge{
+  display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.02em;
+  padding:1px 7px; border-radius:99px; white-space:nowrap;
+}
+.b-repo{color:var(--repo); background:var(--repo-bg);}
+.b-caution{color:var(--caution); background:var(--caution-bg);}
+.b-warn{color:var(--warn); background:var(--warn-bg);}
+.callout{
+  border-radius:10px; padding:14px 16px; margin:16px 0; font-size:13.5px;
+}
+.callout.caution{background:var(--caution-bg); border:1px solid var(--caution); color:var(--ink);}
+.callout.warn{background:var(--warn-bg); border:1px solid var(--warn); color:var(--ink);}
+.callout h4{margin:0 0 6px; font-size:.95rem;}
+section.appendix{margin-top:56px;}
+section.appendix > h2{
+  font-size:1.3rem; margin:0 0 6px; padding-top:10px; border-top:3px solid var(--caution);
+}
+.bonus-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px; margin-top:16px;}
+.bonus-card{border:1px solid var(--border); border-radius:10px; background:var(--panel); padding:14px 16px;}
+.bonus-card h4{margin:0 0 4px; font-size:.95rem;}
+.bonus-card .file{color:var(--muted); font-size:11.5px; font-family:ui-monospace,monospace; margin-bottom:6px;}
+.bonus-card p{margin:6px 0; color:var(--muted); font-size:13px;}
+footer{
+  padding:26px clamp(16px,4vw,48px) 60px; color:var(--muted); font-size:12.5px;
+  border-top:1px solid var(--border);
+}
+ul.compact{margin:6px 0; padding-left:20px;}
+ul.compact li{margin:2px 0;}
+@media (max-width:900px){
+  nav.toc{display:none;}
+  .layout{display:block;}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>G1 Academy &mdash; Solutions Reference</h1>
+  <p>For each of the 16 <code>staging_dayN/taskM_*.ipynb</code> notebooks (Task 1 warm-up, Tasks 2&ndash;11
+  native rebuild, Tasks 12&ndash;16 the Day 4 OpenAI chatbot/vision/capstone), every numbered
+  <code>## Task N</code> section is
+  diffed &mdash; the TODO stub actually checked into the participant notebook &rarr; a correct native
+  reference implementation &mdash; cell for cell, line by line, using Python&apos;s
+  <code>difflib.SequenceMatcher</code>. Every "before" line shown is the real, current file content of the
+  staged notebook, not a paraphrase; every "after" line is verified against <code>sdk_wrapper.py</code>,
+  <code>util.py</code>, <code>slam_util.py</code>, and the matching "Solution" slide in the
+  <code>day&lt;N&gt;_slides.html</code> deck.</p>
+  <div class="legend">
+    <span><span class="sw sw-add"></span>added / final line (write this)</span>
+    <span><span class="sw sw-del"></span>removed placeholder (<code># TODO</code> / <code>raise NotImplementedError</code> / stub import)</span>
+    <span><span class="sw sw-ctx"></span>unchanged context (already given to participants)</span>
+  </div>
+  <div class="callout warn">
+    <h4>Most Days 2&ndash;3 (and Day 4 Tasks 13&ndash;15) cells are bare stubs</h4>
+    <p>Day 1's four notebooks (Tasks 1&ndash;4), and Day 4's Task 12 and Task 16, carry per-line
+    <code># TODO</code> hints inside each cell (Day 4's are hand-authored <code>task*_unsolved.ipynb</code>
+    pairs deployed by <code>restage_day4.sh</code>, not generated). Every other code cell in Tasks
+    5&ndash;11 (staging_day2/3) was generated by <code>stage_later_day_materials.sh</code> as a single
+    generic <code>raise NotImplementedError("Complete this task section")</code> stub under the cell&apos;s
+    imports &mdash; the diffs below still show that exact generic stub as "before" for those tasks, since
+    that is what is actually checked into the repo. Day 4's Tasks 13&ndash;15 are open-ended Codex
+    exercises with no single fixed answer; only their one small pre-authored cell each is diffed here.
+    The paired <code>task*_intro.html</code> page linked from each section below is where the missing
+    per-task scaffolding lives.</p>
+  </div>
+  <div class="callout caution">
+    <h4>Known data inconsistency: <code>util.HAND_OPEN</code>/<code>HAND_CLOSED</code> vs. <code>sdk_wrapper.py</code></h4>
+    <p><code>util.py</code>&apos;s <code>HAND_OPEN</code>/<code>HAND_CLOSED</code> tables (imported directly
+    by Task 3, Task 10, and Task 11) do not agree with the tables <code>sdk_wrapper.py</code> actually uses
+    at runtime for the same two hands: right hand <code>thumb_1</code>/<code>thumb_2</code> (indices 1&ndash;2)
+    and left hand <code>middle_0</code>/<code>middle_1</code>/<code>index_0</code>/<code>index_1</code>
+    (indices 3&ndash;6) are swapped between the two files. Concretely,
+    <code>util.HAND_CLOSED["right"] = [-0.0351, 0.742, 0.0, 1.57, 1.75, 1.57, 1.75]</code>, while
+    <code>sdk_wrapper.HAND_CLOSED["right"]</code> (derived from its own <code>HAND_MIN</code>/<code>HAND_MAX</code>)
+    is <code>[-0.0351, -1.05, -1.75, 1.57, 1.75, 1.57, 1.75]</code>. See Task 11&apos;s intro page for the
+    full breakdown and a recommended fix (align <code>util.py</code>&apos;s tables to
+    <code>sdk_wrapper.py</code>&apos;s, since the latter is what ships on the real robot).</p>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc">
+<div class="grp">Contents</div>
+<div class="grp">Day 1 &mdash; Foundations (DDS, speech/lights, state)</div>
+<a href="#task1_sdkwrapper_usage">Task 1 — Using sdk_wrapper.G1</a>
+<a class="sub" href="#task1_sdkwrapper_usage-construct-the-wrapper-once-per-kernel">Construct the wrapper once per kernel</a>
+<a class="sub" href="#task1_sdkwrapper_usage-g1-say-text-language-en-volume-100">g1.say(text, language=&quot;EN&quot;, volume=100)</a>
+<a class="sub" href="#task1_sdkwrapper_usage-g1-set-headlight-color-green-intensity-1">g1.set_headlight(color=&quot;green&quot;, intensity=10</a>
+<a href="#task2_necessary_dds_init_pubsub">Task 2 — Necessary DDS Init + Pub/Sub Helpers</a>
+<a class="sub" href="#task2_necessary_dds_init_pubsub-ensure-channel-factory-domain-id-interfa">ensure_channel_factory(domain_id, interface)</a>
+<a class="sub" href="#task2_necessary_dds_init_pubsub-class-latest-a-generic-subscriber-cache">class Latest: a generic subscriber cache</a>
+<a class="sub" href="#task2_necessary_dds_init_pubsub-make-publisher-a-generic-publisher-const">make_publisher: a generic publisher construc</a>
+<a href="#task3_say_and_headlight_helpers">Task 3 — Developing say() and set_headlight() from Scratch</a>
+<a class="sub" href="#task3_say_and_headlight_helpers-audioclient-say">AudioClient + say()</a>
+<a class="sub" href="#task3_say_and_headlight_helpers-named-hex-rgb-color-parsing-intensity-sc">Named/hex/rgb color parsing + intensity scal</a>
+<a class="sub" href="#task3_say_and_headlight_helpers-cancellable-background-headlight-thread-">Cancellable background headlight thread + se</a>
+<a href="#task4_robot_state_observation">Task 4 — Robot-State Observation (dictionary-based get_*)</a>
+<a class="sub" href="#task4_robot_state_observation-get-lowstate">get_lowstate()</a>
+<a class="sub" href="#task4_robot_state_observation-get-odommodestate">get_odommodestate()</a>
+<a class="sub" href="#task4_robot_state_observation-get-battery">get_battery()</a>
+<a class="sub" href="#task4_robot_state_observation-get-slam-info">get_slam_info()</a>
+<a class="sub" href="#task4_robot_state_observation-get-occupancygrid">get_occupancygrid()</a>
+<a class="sub" href="#task4_robot_state_observation-get-rgbd">get_rgbd()</a>
+<a class="sub" href="#task4_robot_state_observation-get-services">get_services()</a>
+<div class="grp">Day 2 &mdash; Modes, Locomotion, SLAM</div>
+<a href="#task5_services_and_mode_switching">Task 5 — State, Services &amp; Mode Switching</a>
+<a class="sub" href="#task5_services_and_mode_switching-construct-the-wrapper">Construct the wrapper</a>
+<a class="sub" href="#task5_services_and_mode_switching-read-robot-state-get-lowstate-get-odom-g">Read robot state: get_lowstate/get_odom/get_</a>
+<a class="sub" href="#task5_services_and_mode_switching-list-and-toggle-services-get-service-tog">List and toggle services: get_service/toggle</a>
+<a class="sub" href="#task5_services_and_mode_switching-switch-modes-safely-damp-mode-prepare-mo">Switch modes safely: damp_mode/prepare_mode/</a>
+<a href="#task6_basic_locomotion">Task 6 — Locomotion with the Wrapper</a>
+<a class="sub" href="#task6_basic_locomotion-read-odometry-get-odom">Read odometry: get_odom()</a>
+<a class="sub" href="#task6_basic_locomotion-loco-move-vx-vy-vyaw-duration-s">loco_move(vx, vy, vyaw, duration_s)</a>
+<a class="sub" href="#task6_basic_locomotion-a-timed-multi-stop-path-walk-u-path-g1-o">A timed multi-stop path: walk_u_path(g1, on_</a>
+<a href="#task7_slam_operation_and_map_visualization">Task 7 — SLAM Operation and Map Visualization</a>
+<a class="sub" href="#task7_slam_operation_and_map_visualization-mapping-lifecycle-start-mapping-stop-map">Mapping lifecycle: start_mapping()/stop_mapp</a>
+<a class="sub" href="#task7_slam_operation_and_map_visualization-named-points-add-point-g1-name-remove-po">Named points: add_point(g1, name) / remove_p</a>
+<a class="sub" href="#task7_slam_operation_and_map_visualization-relocate-and-save-1-2-named-points">relocate() and save 1-2 named points</a>
+<a class="sub" href="#task7_slam_operation_and_map_visualization-navigate-to-a-saved-point-navigate-to-po">Navigate to a saved point: navigate_to_point</a>
+<div class="grp">Day 3 &mdash; Arms and Hands</div>
+<a href="#task8_hl_arm_gestures">Task 8 — High-Level Gestures, Teach/Repeat, Pose Interpolation</a>
+<a class="sub" href="#task8_hl_arm_gestures-high-level-gestures-via-g1armactionclien">High-level gestures via G1ArmActionClient</a>
+<a class="sub" href="#task8_hl_arm_gestures-upper-body-pose-read-rt-arm-sdk-writer">Upper-body pose read + rt/arm_sdk writer</a>
+<a class="sub" href="#task8_hl_arm_gestures-release-arms-engage-arms-safe-controller">release_arms / engage_arms: safe controller </a>
+<a class="sub" href="#task8_hl_arm_gestures-save-current-ll-pose-name-interpolate-to">save_current_ll_pose(name) / interpolate_to_</a>
+<a class="sub" href="#task8_hl_arm_gestures-teach-sequence-name-repeat-sequence-name">teach(sequence_name) / repeat(sequence_name)</a>
+<a href="#task9_ll_control">Task 9 — Low-Level Joint Control + q/dq/kp/kd/tau Visualizer</a>
+<a class="sub" href="#task9_ll_control-native-rt-lowcmd-publisher-message-const">Native rt/lowcmd publisher: message construc</a>
+<a class="sub" href="#task9_ll_control-move-ll-joint-joint-id-q-dq-kp-kd-tau">move_ll_joint(joint_id, q, dq, kp, kd, tau)</a>
+<a class="sub" href="#task9_ll_control-jupyter-ui-visualize-q-dq-kp-kd-tau-live">Jupyter UI: visualize q/dq/kp/kd/tau live</a>
+<a href="#task10_ik_control">Task 10 — End-Effector IK Control + Teleoperation UI</a>
+<a class="sub" href="#task10_ik_control-reuse-task-8-s-pose-arm-sdk-helpers-and-">Reuse Task 8&#x27;s pose/arm_sdk helpers, and Dex</a>
+<a class="sub" href="#task10_ik_control-ik-move-ee-hand-dx-dy-dz-position-only-d">ik_move_ee(hand, dx, dy, dz): position-only </a>
+<a class="sub" href="#task10_ik_control-fsm-mode-helper-for-the-panel-below">FSM mode helper (for the panel below)</a>
+<a class="sub" href="#task10_ik_control-teleoperation-panel-jog-buttons-fsm-rele">Teleoperation panel: jog buttons + FSM + rel</a>
+<a href="#task11_dex3_gradual_gripping">Task 11 — Dex3 Gradual Gripping (baseline, close, and open)</a>
+<a class="sub" href="#task11_dex3_gradual_gripping-tactile-subscriber-hand-publisher">Tactile subscriber + hand publisher</a>
+<a class="sub" href="#task11_dex3_gradual_gripping-measure-baseline-unloaded-tactile-noise-">measure_baseline(): unloaded tactile noise f</a>
+<a class="sub" href="#task11_dex3_gradual_gripping-gradual-close-threshold">gradual_close(threshold, ...)</a>
+<a class="sub" href="#task11_dex3_gradual_gripping-gradual-open-the-graceful-release">gradual_open(...): the graceful release</a>
+<div class="grp">Day 4 &mdash; OpenAI Chatbot, Vision, and Capstone</div>
+<a href="#task12_openai_chatbot_basic">Task 12 — Text Chatbot with the OpenAI API</a>
+<a class="sub" href="#task12_openai_chatbot_basic-construct-the-wrapper-and-the-openai-cli">Construct the wrapper and the OpenAI client</a>
+<a class="sub" href="#task12_openai_chatbot_basic-one-chat-turn-chat-turn-text">One chat turn: chat_turn(text)</a>
+<a href="#task13_openai_chatbot_rag">Task 13 — Knowledge (RAG) for the Chatbot</a>
+<a class="sub" href="#task13_openai_chatbot_rag-load-the-knowledge-base">Load the knowledge base</a>
+<a href="#task14_openai_chatbot_gestures_and_movement">Task 14 — Gestures and Movement Commands</a>
+<a class="sub" href="#task14_openai_chatbot_gestures_and_movement-gesture-movement-tables-and-walk-mode">Gesture/movement tables and walk_mode</a>
+<a href="#task15_openai_chatbot_vision">Task 15 — Vision: “What Do You See?”</a>
+<a class="sub" href="#task15_openai_chatbot_vision-check-the-camera-stream">Check the camera stream</a>
+<a href="#task16_slam_pickup_delivery">Task 16 — SLAM Pickup and Delivery</a>
+<a class="sub" href="#task16_slam_pickup_delivery-construct-the-wrapper-and-reach-walk-mod">Construct the wrapper and reach walk_mode</a>
+<a class="sub" href="#task16_slam_pickup_delivery-start-mapping">start_mapping</a>
+<a class="sub" href="#task16_slam_pickup_delivery-stop-mapping">stop_mapping</a>
+<a class="sub" href="#task16_slam_pickup_delivery-relocate">relocate</a>
+<a class="sub" href="#task16_slam_pickup_delivery-named-points-add-point-pickup-add-point-">Named points: add_point(&quot;pickup&quot;) / add_poin</a>
+<a class="sub" href="#task16_slam_pickup_delivery-navigate-to-point-pickup">navigate_to_point(&quot;pickup&quot;)</a>
+<a class="sub" href="#task16_slam_pickup_delivery-open-dex3-hand-before-reaching-in">open_dex3_hand (before reaching in)</a>
+<a class="sub" href="#task16_slam_pickup_delivery-load-the-saved-pose-and-interpolate-to-p">Load the saved pose and interpolate_to_pose</a>
+<a class="sub" href="#task16_slam_pickup_delivery-close-dex3-hand-grip-the-object">close_dex3_hand (grip the object)</a>
+<a class="sub" href="#task16_slam_pickup_delivery-navigate-to-point-dropoff">navigate_to_point(&quot;dropoff&quot;)</a>
+<a class="sub" href="#task16_slam_pickup_delivery-open-dex3-hand-release-the-object">open_dex3_hand (release the object)</a>
+<a href="#sources">Sources</a>
+</nav>
+
+<main>
+
+<section class="notebook" id="task1_sdkwrapper_usage">
+<h2>Task 1 — Using sdk_wrapper.G1 <span class="badge b-repo">Day 1</span></h2>
+<div class="file-row"><code>staging_day1/task1_sdkwrapper_usage.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day1/task1_sdkwrapper_usage_intro.html"><code>task1_sdkwrapper_usage_intro.html</code></a></div>
+<p class="intro">The only notebook that imports directly from sdk_wrapper.py. Treat G1 as a finished component; see its usage surface before Tasks 2–13 rebuild it natively.</p>
+
+
+<div class="task" id="task1_sdkwrapper_usage-construct-the-wrapper-once-per-kernel">
+<div class="task-head">
+<h3>Construct the wrapper once per kernel <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">G1.__init__ already calls the module-level DDS guard for you; construct exactly one G1 per kernel.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import sys</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>sys.path.append(&quot;..&quot;)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from sdk_wrapper import G1</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Construct exactly one G1 for this kernel using eth0 and DDS domain 0.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>g1 = None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1 = G1(iface=&quot;eth0&quot;, domain_id=0)</span></pre></div>
+</div>
+<div class="task" id="task1_sdkwrapper_usage-g1-say-text-language-en-volume-100">
+<div class="task-head">
+<h3>g1.say(text, language=&quot;EN&quot;, volume=100) <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Synthesizes with Piper, resamples, and streams through AudioClient.PlayStream underneath.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Ask g1 to say a short English sentence at volume 80.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>code = None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>code = g1.say(&quot;G1 academy ready.&quot;, language=&quot;EN&quot;, volume=80)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>print(&quot;say() return code:&quot;, code)</span></pre></div>
+</div>
+<div class="task" id="task1_sdkwrapper_usage-g1-set-headlight-color-green-intensity-1">
+<div class="task-head">
+<h3>g1.set_headlight(color=&quot;green&quot;, intensity=100, duration_s=3) <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Accepts name/hex/csv color, scales by intensity, and refreshes LedControl on a cancellable background thread while duration_s elapses.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Set the headlight yellow at 100% intensity for 30 seconds.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>code = None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>code = g1.set_headlight(color=&quot;yellow&quot;, intensity=100, duration_s=30)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>print(&quot;set_headlight() return code:&quot;, code)</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task2_necessary_dds_init_pubsub">
+<h2>Task 2 — Necessary DDS Init + Pub/Sub Helpers <span class="badge b-repo">Day 1</span></h2>
+<div class="file-row"><code>staging_day1/task2_necessary_dds_init_pubsub.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day1/task2_necessary_dds_init_pubsub_intro.html"><code>task2_necessary_dds_init_pubsub_intro.html</code></a></div>
+<p class="intro">Every later task depends on these two helpers: a kernel-wide ChannelFactory guard, and a generic latest-message subscriber cache.</p>
+
+
+<div class="task" id="task2_necessary_dds_init_pubsub-ensure-channel-factory-domain-id-interfa">
+<div class="task-head">
+<h3>ensure_channel_factory(domain_id, interface): one global DDS factory per kernel <span class="stat"><span class="add">+8</span> <span class="del">-2</span></span></h3>
+<p class="desc">ChannelFactoryInitialize is global process state; call it once, remember the config, and refuse a conflicting re-call.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import time</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.core.channel import ChannelFactoryInitialize, ChannelPublisher, ChannelSubscriber</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.unitree_hg.msg.dds_ import LowState_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>_factory_config = None</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def ensure_channel_factory(domain_id, interface):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: initialise once, remember (domain_id, interface), and raise on a conflicting re-call.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError(&quot;Implement the one-per-kernel DDS factory guard&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    global _factory_config</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    config = (int(domain_id), str(interface))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if _factory_config is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        ChannelFactoryInitialize(*config)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        _factory_config = config</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    elif _factory_config != config:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        raise RuntimeError(f&quot;ChannelFactory already initialized as {_factory_config}; restart kernel for {config}.&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return _factory_config</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>ensure_channel_factory(0, &quot;eth0&quot;)</span></pre></div>
+</div>
+<div class="task" id="task2_necessary_dds_init_pubsub-class-latest-a-generic-subscriber-cache">
+<div class="task-head">
+<h3>class Latest: a generic subscriber cache <span class="stat"><span class="add">+7</span> <span class="del">-6</span></span></h3>
+<p class="desc">A ChannelSubscriber callback runs asynchronously; cache the newest message + receipt time, and expose fresh(max_age_s).</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>class Latest:</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    def __init__(self, topic, message_type, queue_len=10):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>        # TODO: create/init the subscriber and initialise the newest-message cache.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>        raise NotImplementedError(&quot;Implement the asynchronous subscriber cache&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.message = None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.timestamp = 0.0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.subscriber = ChannelSubscriber(topic, message_type)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.subscriber.Init(self._callback, queue_len)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    def _callback(self, message):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>        # TODO: store the message and its receipt time.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>        pass</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.message = message</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.timestamp = time.time()</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    def fresh(self, max_age_s=0.5):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>        # TODO: return True only for an existing, recent message.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>        raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return self.message is not None and time.time() - self.timestamp &lt;= max_age_s</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>lowstate_sub = Latest(&quot;rt/lowstate&quot;, LowState_)</span></pre></div>
+</div>
+<div class="task" id="task2_necessary_dds_init_pubsub-make-publisher-a-generic-publisher-const">
+<div class="task-head">
+<h3>make_publisher: a generic publisher constructor <span class="stat"><span class="add">+7</span> <span class="del">-4</span></span></h3>
+<p class="desc">Every native publisher follows the same construct-then-Init() pattern; wrap it once.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>def make_publisher(topic, message_type):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: construct, initialise, and return a ChannelPublisher.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    publisher = ChannelPublisher(topic, message_type)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    publisher.Init()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return publisher</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def diagnose(latest, name, max_age_s=0.5):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: return a useful no-message/fresh/stale report including message age.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if latest.message is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return f&quot;{name}: no message received yet (publisher not running / topic name wrong / domain-id or interface mismatch)&quot;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    age = time.time() - latest.timestamp</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return f&quot;{name}: last message {age:.2f}s ago&quot; + (&quot; (stale)&quot; if age &gt; max_age_s else &quot; (fresh)&quot;)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>print(diagnose(lowstate_sub, &quot;lowstate&quot;))</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task3_say_and_headlight_helpers">
+<h2>Task 3 — Developing say() and set_headlight() from Scratch <span class="badge b-repo">Day 1</span></h2>
+<div class="file-row"><code>staging_day1/task3_say_and_headlight_helpers.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day1/task3_say_and_headlight_helpers_intro.html"><code>task3_say_and_headlight_helpers_intro.html</code></a></div>
+<p class="intro">Full native versions matching sdk_wrapper.G1.say/set_headlight. util.play_piper_text stays supplied; you build the AudioClient plumbing, color parsing, and the cancellable thread.</p>
+
+
+<div class="task" id="task3_say_and_headlight_helpers-audioclient-say">
+<div class="task-head">
+<h3>AudioClient + say() <span class="stat"><span class="add">+4</span> <span class="del">-4</span></span></h3>
+<p class="desc">AudioClient is the native SDK request client; util.play_piper_text does Piper synthesis/resampling/PlayStream framing.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import sys</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>import time</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>sys.path.append(&quot;..&quot;)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.g1.audio.g1_audio_client import AudioClient</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from util import play_piper_text</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from sdk_wrapper import ensure_channel_factory</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>ensure_channel_factory(0, &quot;eth0&quot;)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: construct, set timeout, and initialise one AudioClient.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>audio_client = None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>audio_client = AudioClient()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>audio_client.SetTimeout(5.0)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>audio_client.Init()</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def say(text, language=&quot;en&quot;, volume=100):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: call the supplied Piper/PlayStream helper with the initialised client.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return play_piper_text(audio_client, text, language=language, volume=volume)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>print(say(&quot;Headlight and speech helpers online.&quot;))</span></pre></div>
+</div>
+<div class="task" id="task3_say_and_headlight_helpers-named-hex-rgb-color-parsing-intensity-sc">
+<div class="task-head">
+<h3>Named/hex/rgb color parsing + intensity scaling <span class="stat"><span class="add">+13</span> <span class="del">-4</span></span></h3>
+<p class="desc">parse_color accepts a name, #RRGGBB, or R,G,B; scale_color clamps intensity to 0..100 and scales.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import re</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>_NAMED_COLORS = {</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    &quot;white&quot;: (255, 255, 255), &quot;red&quot;: (255, 0, 0), &quot;green&quot;: (0, 255, 0), &quot;blue&quot;: (0, 0, 255),</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    &quot;yellow&quot;: (255, 255, 0), &quot;cyan&quot;: (0, 255, 255), &quot;magenta&quot;: (255, 0, 255),</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    &quot;orange&quot;: (255, 165, 0), &quot;purple&quot;: (128, 0, 128), &quot;pink&quot;: (255, 105, 180),</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>}</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def parse_color(value):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: support a named color, #RRGGBB, and R,G,B; clamp each channel to 0..255.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if isinstance(value, tuple) and len(value) == 3:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return tuple(int(max(0, min(255, v))) for v in value)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    value = str(value).strip().lower()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if value in _NAMED_COLORS:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return _NAMED_COLORS[value]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if re.fullmatch(r&quot;#?[0-9a-fA-F]{6}&quot;, value):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        value = value.lstrip(&quot;#&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if re.fullmatch(r&quot;\d{1,3},\d{1,3},\d{1,3}&quot;, value):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return tuple(max(0, min(255, int(x))) for x in value.split(&quot;,&quot;))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    raise ValueError(&quot;color must be a name, #RRGGBB, or R,G,B&quot;)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def scale_color(rgb, intensity):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: clamp intensity to 0..100 and scale the RGB tuple.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    scale = max(0, min(100, int(intensity))) / 100.0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return tuple(int(x * scale) for x in rgb)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>parse_color(&quot;cyan&quot;), parse_color(&quot;#00ffff&quot;), parse_color(&quot;0,255,255&quot;)</span></pre></div>
+</div>
+<div class="task" id="task3_say_and_headlight_helpers-cancellable-background-headlight-thread-">
+<div class="task-head">
+<h3>Cancellable background headlight thread + set_headlight() <span class="stat"><span class="add">+29</span> <span class="del">-6</span></span></h3>
+<p class="desc">A thread refreshes LedControl every 0.2s until duration_s or cancellation, and always attempts to turn the light off in finally.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import threading</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>import time</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def led_control_was_accepted(code):</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    # The G1 LED RPC can time out (3104) even when the command was applied.</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    return int(code) in (0, 3104)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>class HeadlightThread(threading.Thread):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: retain the supplied parameters, refresh LedControl until stopped/expired,</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # and always attempt to turn the LED off in finally.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    pass</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    def __init__(self, audio_client, rgb, duration_s, interval_s, stop_event):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        super().__init__(daemon=False)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.audio_client, self.rgb = audio_client, rgb</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.duration_s = max(0.0, float(duration_s))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.interval_s = max(0.0, float(interval_s))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.stop_event = stop_event</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    def run(self):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        end_time = time.monotonic() + self.duration_s</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        try:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            while not self.stop_event.is_set() and time.monotonic() &lt; end_time:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                code = int(self.audio_client.LedControl(*self.rgb))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                if not led_control_was_accepted(code):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                    self.stop_event.set(); break</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                self.stop_event.wait(self.interval_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        finally:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            try: self.audio_client.LedControl(0, 0, 0)      # always attempt off</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            except Exception: pass</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>_headlight_stop = None</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>_headlight_thread = None</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def set_headlight(color=&quot;green&quot;, intensity=100, duration_s=3):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: issue one immediate LED command; cancel/join a previous worker before</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # starting a new one for positive duration. Treat return codes 0 and 3104 as accepted.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    global _headlight_stop, _headlight_thread</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    rgb = scale_color(parse_color(color), intensity)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if _headlight_thread is not None and _headlight_thread.is_alive():</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        _headlight_stop.set(); _headlight_thread.join()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    code = int(audio_client.LedControl(*rgb))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if not led_control_was_accepted(code) or float(duration_s) &lt;= 0:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return code</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    _headlight_stop = threading.Event()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    _headlight_thread = HeadlightThread(audio_client, rgb, duration_s, 0.2, _headlight_stop)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    _headlight_thread.start()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return code</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>set_headlight(&quot;yellow&quot;, intensity=100, duration_s=30)</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task4_robot_state_observation">
+<h2>Task 4 — Robot-State Observation (dictionary-based get_*) <span class="badge b-repo">Day 1</span></h2>
+<div class="file-row"><code>staging_day1/task4_robot_state_observation.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day1/task4_robot_state_observation_intro.html"><code>task4_robot_state_observation_intro.html</code></a></div>
+<p class="intro">Seven dictionary-based state readers. Each wraps a native subscriber or SDK client and normalizes the result, so higher-level tasks never touch raw DDS message layouts directly.</p>
+
+
+<div class="task" id="task4_robot_state_observation-get-lowstate">
+<div class="task-head">
+<h3>get_lowstate() <span class="stat"><span class="add">+23</span> <span class="del">-3</span></span></h3>
+<p class="desc">Joint positions/velocities/torques and IMU fields, read from the cached rt/lowstate message.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>lowstate_sub = Latest(&quot;rt/lowstate&quot;, LowState_)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def get_lowstate(timeout_s=3.0):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: return timestamp, q/dq/tau_est arrays, and IMU rpy/gyro/acc as a dict.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = wait_for_latest(lowstate_sub, timeout_s=timeout_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if msg is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    motors = list(msg.motor_state)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    imu = msg.imu_state</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;timestamp&quot;: lowstate_sub.timestamp,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;joint_positions&quot;: [float(m.q) for m in motors],</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;joint_velocities&quot;: [float(m.dq) for m in motors],</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;joint_torques&quot;: [float(m.tau_est) for m in motors],</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;imu&quot;: {</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            &quot;rpy&quot;: [float(imu.rpy[i]) for i in range(3)],</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            &quot;gyro&quot;: [float(imu.gyroscope[i]) for i in range(3)],</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            &quot;acc&quot;: [float(imu.accelerometer[i]) for i in range(3)],</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        },</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    }</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: implement a compact display_lowstate(data), then call it.</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def display_lowstate(data):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if data is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        display(&quot;no lowstate yet&quot;); return</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    display(pd.DataFrame({&quot;q&quot;: data[&quot;joint_positions&quot;], &quot;dq&quot;: data[&quot;joint_velocities&quot;], &quot;tau_est&quot;: data[&quot;joint_torques&quot;]}))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    display(pd.DataFrame([data[&quot;imu&quot;]]))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>display_lowstate(get_lowstate())</span></pre></div>
+</div>
+<div class="task" id="task4_robot_state_observation-get-odommodestate">
+<div class="task-head">
+<h3>get_odommodestate() <span class="stat"><span class="add">+16</span> <span class="del">-4</span></span></h3>
+<p class="desc">Field names vary a little across SDK/firmware versions; read defensively with getattr fallbacks.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.unitree_go.msg.dds_ import SportModeState_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>odom_sub = Latest(&quot;rt/odommodestate&quot;, SportModeState_)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def _first_attr(obj, names, default=None):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: return the first available attribute name for SDK-version compatibility.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for name in names:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if hasattr(obj, name):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            return getattr(obj, name)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return default</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def get_odommodestate(timeout_s=3.0):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: return position, velocity, mode, and gait_type using defensive attribute lookup.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = wait_for_latest(odom_sub, timeout_s=timeout_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if msg is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    position = _first_attr(msg, (&quot;position&quot;, &quot;pos&quot;, &quot;position_w&quot;))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    velocity = _first_attr(msg, (&quot;velocity&quot;, &quot;vel&quot;))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;timestamp&quot;: odom_sub.timestamp,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;position&quot;: None if position is None else tuple(float(x) for x in position),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;velocity&quot;: None if velocity is None else tuple(float(x) for x in velocity),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;mode&quot;: _first_attr(msg, (&quot;mode&quot;,)),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;gait_type&quot;: _first_attr(msg, (&quot;gait_type&quot;, &quot;gaitType&quot;, &quot;gait&quot;)),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    }</span></pre></div>
+</div>
+<div class="task" id="task4_robot_state_observation-get-battery">
+<div class="task-head">
+<h3>get_battery() <span class="stat"><span class="add">+21</span> <span class="del">-3</span></span></h3>
+<p class="desc">Try dedicated BMS topics first (3s freshness window); fall back to fields embedded in rt/lowstate.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import importlib</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def _bms_types():</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: discover BmsState_ in the Unitree HG/GO IDL modules.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    out = []</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for module_name in (&quot;unitree_sdk2py.idl.unitree_hg.msg.dds_&quot;, &quot;unitree_sdk2py.idl.unitree_go.msg.dds_&quot;):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        module = importlib.import_module(module_name)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if hasattr(module, &quot;BmsState_&quot;):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            out.append(module.BmsState_)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return out</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>BMS_TOPICS = [&quot;rt/lf/bmsstate&quot;, &quot;rt/lf/agvbmsstate&quot;, &quot;rt/bmsstate&quot;, &quot;rt/agvbmsstate&quot;]</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: create subscribers and implement get_battery(), preferring fresh dedicated BMS data.</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>bms_subs = [(topic, Latest(topic, msg_type)) for topic in BMS_TOPICS for msg_type in _bms_types()]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def get_battery():</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for topic, sub in bms_subs:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if sub.fresh(max_age_s=3.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            msg = sub.message</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            return {&quot;source&quot;: topic, &quot;soc&quot;: int(msg.soc), &quot;current&quot;: int(msg.current), &quot;cycle&quot;: int(msg.cycle)}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = lowstate_sub.message</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if msg is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;source&quot;: &quot;rt/lowstate&quot;,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;power_v&quot;: None if getattr(msg, &quot;power_v&quot;, None) is None else float(msg.power_v),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        &quot;power_a&quot;: None if getattr(msg, &quot;power_a&quot;, None) is None else float(msg.power_a),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    }</span></pre></div>
+</div>
+<div class="task" id="task4_robot_state_observation-get-slam-info">
+<div class="task-head">
+<h3>get_slam_info() <span class="stat"><span class="add">+5</span> <span class="del">-2</span></span></h3>
+<p class="desc">JSON-in-String_ payload on rt/slam_info, with rt/slam_key_info as a fallback.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.std_msgs.msg.dds_ import String_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>slam_info_sub = Latest(&quot;rt/slam_info&quot;, String_)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>slam_key_sub = Latest(&quot;rt/slam_key_info&quot;, String_)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def get_slam_info(timeout_s=3.0):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: read the primary JSON string, then fall back to slam_key_info.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = wait_for_latest(slam_info_sub, timeout_s=timeout_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if msg is not None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return str(msg.data)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = slam_key_sub.message</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return None if msg is None else str(msg.data)</span></pre></div>
+</div>
+<div class="task" id="task4_robot_state_observation-get-occupancygrid">
+<div class="task-head">
+<h3>get_occupancygrid() <span class="stat"><span class="add">+11</span> <span class="del">-2</span></span></h3>
+<p class="desc">The deployed map-like grid is rt/utlidar/map_state (HeightMap_); validate width/height/resolution/data length before reshaping.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.unitree_go.msg.dds_ import HeightMap_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>occupancygrid_sub = Latest(&quot;rt/utlidar/map_state&quot;, HeightMap_, queue_len=5)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def get_occupancygrid(timeout_s=3.0):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: validate width, height, resolution, and data length before reshaping the map grid.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = wait_for_latest(occupancygrid_sub, timeout_s=timeout_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if msg is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    width, height = int(msg.width), int(msg.height)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    resolution = float(getattr(msg, &quot;resolution&quot;, 0.0))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    data = list(msg.data)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if width &lt;= 0 or height &lt;= 0 or resolution &lt;= 0.0 or len(data) != width * height:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        raise ValueError(f&quot;HeightMap_ shape mismatch: {width}x{height} vs {len(data)} cells&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    grid = np.asarray(data, dtype=np.float32).reshape(height, width)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {&quot;timestamp&quot;: occupancygrid_sub.timestamp, &quot;width&quot;: width, &quot;height&quot;: height,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            &quot;resolution&quot;: resolution, &quot;grid&quot;: grid}</span></pre></div>
+</div>
+<div class="task" id="task4_robot_state_observation-get-rgbd">
+<div class="task-head">
+<h3>get_rgbd() <span class="stat"><span class="add">+31</span> <span class="del">-3</span></span></h3>
+<p class="desc">RGB-D frames come from rgbd_server_service, a ZMQ PUB socket sending [rgb_jpeg, depth_png, depth_scale] multipart frames -- not a DDS topic.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import os, struct</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def get_rgbd(endpoints=None):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: subscribe over ZMQ, receive RGB/depth/scale multipart data, and close each socket.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    import zmq</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    endpoints = endpoints or [&quot;tcp://127.0.0.1:5555&quot;, &quot;tcp://localhost:5555&quot;]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    last_error = None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for endpoint in endpoints:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        ctx = zmq.Context.instance()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        sock = ctx.socket(zmq.SUB)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        sock.setsockopt(zmq.SUBSCRIBE, b&quot;&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        sock.setsockopt(zmq.RCVTIMEO, 3000)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        sock.connect(endpoint)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        try:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            parts = sock.recv_multipart()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            if len(parts) &lt; 3:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                continue</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            scale = None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            if parts[2] != b&quot;0&quot; and len(parts[2]) == 4:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                scale = float(struct.unpack(&quot;f&quot;, parts[2])[0])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            return {&quot;timestamp&quot;: time.time(), &quot;endpoint&quot;: endpoint, &quot;rgb_jpeg&quot;: bytes(parts[0]),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                    &quot;depth_png&quot;: None if parts[1] == b&quot;0&quot; else bytes(parts[1]), &quot;depth_scale&quot;: scale}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        except Exception as exc:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            last_error = exc</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        finally:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            sock.close(0)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if last_error is not None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        raise last_error</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return None</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: decode and display the RGB image and optional depth image.</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def show_rgbd(frame):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if frame is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        print(&quot;no RGB-D frame yet&quot;); return</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    import cv2</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    rgb = cv2.imdecode(np.frombuffer(frame[&quot;rgb_jpeg&quot;], dtype=np.uint8), cv2.IMREAD_COLOR)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    plt.figure(figsize=(5, 4)); plt.imshow(cv2.cvtColor(rgb, cv2.COLOR_BGR2RGB)); plt.axis(&quot;off&quot;); plt.show()</span></pre></div>
+</div>
+<div class="task" id="task4_robot_state_observation-get-services">
+<div class="task-head">
+<h3>get_services() <span class="stat"><span class="add">+29</span> <span class="del">-1</span></span></h3>
+<p class="desc">RobotStateClient.ServiceList() returns every registered service&#x27;s name/status/protect flag; annotate the known ones with the documented description catalog.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>try:</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    from unitree_sdk2py.b2.robot_state.robot_state_client import RobotStateClient</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>except ImportError:</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>    from unitree_sdk2py.go2.robot_state.robot_state_client import RobotStateClient</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: initialise RobotStateClient, define SERVICE_CATALOG, and implement get_services().</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>SERVICE_CATALOG = {</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;ai_sport&quot;: &quot;Main Motion Control Service&quot;,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;basic_service&quot;: &quot;Basic Service&quot;,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;g1_arm_example&quot;: &quot;Upper Limb Motion Service&quot;,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;vui_service&quot;: &quot;Audio and Lighting Control Service&quot;,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;unitree_slam&quot;: &quot;Navigation Service&quot;,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>robot_state_client = RobotStateClient()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>robot_state_client.SetTimeout(2.0)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>robot_state_client.Init()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def get_services():</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    code, service_states = robot_state_client.ServiceList()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if int(code) != 0:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        raise RuntimeError(f&quot;ServiceList failed: {code}&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    rows = []</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for state in service_states or []:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        name = str(getattr(state, &quot;name&quot;, &quot;&quot;)).strip()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if name:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            rows.append({</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                &quot;name&quot;: name,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                &quot;description&quot;: SERVICE_CATALOG.get(name, &quot;&quot;),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                &quot;status&quot;: None if getattr(state, &quot;status&quot;, None) is None else int(state.status),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                &quot;protected&quot;: None if getattr(state, &quot;protect&quot;, None) is None else bool(int(state.protect)),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            })</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return rows</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>pd.DataFrame(get_services())</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task5_services_and_mode_switching">
+<h2>Task 5 — State, Services &amp; Mode Switching <span class="badge b-repo">Day 2</span></h2>
+<div class="file-row"><code>staging_day2/task5_services_and_mode_switching.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day2/task5_services_and_mode_switching_intro.html"><code>task5_services_and_mode_switching_intro.html</code></a></div>
+<p class="intro">Starting Day 2, tasks call the finished sdk_wrapper.G1 wrapper directly (like Task 1) instead of rebuilding native DDS clients: read robot state, list/toggle services, and step through FSM modes safely.</p>
+<div class="note"><b>Note:</b> This notebook&#x27;s code cells are bare generic stubs (imports + one raise NotImplementedError) with no per-line hints. The &#x27;old&#x27; column below is that same generic stub for every sub-task.</div>
+
+<div class="task" id="task5_services_and_mode_switching-construct-the-wrapper">
+<div class="task-head">
+<h3>Construct the wrapper <span class="stat"><span class="add">+1</span> <span class="del">-3</span></span></h3>
+<p class="desc">One G1 instance owns the DDS ChannelFactory, every subscriber, and every SDK client -- construct exactly one per kernel, as in Task 1.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import sys</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>sys.path.append(&quot;..&quot;)</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from sdk_wrapper import G1</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1 = G1(iface=&quot;eth0&quot;, domain_id=0)</span></pre></div>
+</div>
+<div class="task" id="task5_services_and_mode_switching-read-robot-state-get-lowstate-get-odom-g">
+<div class="task-head">
+<h3>Read robot state: get_lowstate/get_odom/get_battery/get_state <span class="stat"><span class="add">+5</span> <span class="del">-3</span></span></h3>
+<p class="desc">There is no separate get_mode() -- get_state() already returns the FSM id/mode/motion_mode/gait, plus battery, lowstate, services, and SLAM info in one call.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>battery = g1.get_battery()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>print(&quot;battery:&quot;, battery.get(&quot;percentage&quot;))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>print(&quot;odom:&quot;, g1.get_odom())</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>print(&quot;lowstate motors:&quot;, len(g1.get_lowstate()[&quot;motors&quot;]) if g1.get_lowstate() else None)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>print(&quot;state:&quot;, {k: g1.get_state()[k] for k in (&quot;id&quot;, &quot;mode&quot;, &quot;motion_mode&quot;)})</span></pre></div>
+</div>
+<div class="task" id="task5_services_and_mode_switching-list-and-toggle-services-get-service-tog">
+<div class="task-head">
+<h3>List and toggle services: get_service/toggle_service <span class="stat"><span class="add">+7</span> <span class="del">-3</span></span></h3>
+<p class="desc">get_service() with no args lists every service; toggle_service(name) flips one based on its current reported status.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>for row in g1.get_service():</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    print(row[&quot;name&quot;], row[&quot;status&quot;])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>before = g1.get_service(&quot;vui_service&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.toggle_service(&quot;vui_service&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>after = g1.get_service(&quot;vui_service&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>print(&quot;vui_service:&quot;, before[&quot;status&quot;], &quot;-&gt;&quot;, after[&quot;status&quot;])</span></pre></div>
+</div>
+<div class="task" id="task5_services_and_mode_switching-switch-modes-safely-damp-mode-prepare-mo">
+<div class="task-head">
+<h3>Switch modes safely: damp_mode/prepare_mode/walk_mode + toggle_dev_mode <span class="stat"><span class="add">+6</span> <span class="del">-3</span></span></h3>
+<p class="desc">Always step damp_mode() -&gt; prepare_mode() -&gt; walk_mode(), checking get_state() between steps -- never jump straight to run_mode(). toggle_dev_mode() flips the ai_sport service that several Day 3 low-level calls need.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.damp_mode();    print(&quot;fsm:&quot;, g1.get_state()[&quot;id&quot;])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.prepare_mode(); print(&quot;fsm:&quot;, g1.get_state()[&quot;id&quot;])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.walk_mode();    print(&quot;fsm:&quot;, g1.get_state()[&quot;id&quot;])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.toggle_dev_mode()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>print(&quot;ai_sport:&quot;, g1.get_service(&quot;ai_sport&quot;))</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task6_basic_locomotion">
+<h2>Task 6 — Locomotion with the Wrapper <span class="badge b-repo">Day 2</span></h2>
+<div class="file-row"><code>staging_day2/task6_basic_locomotion.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day2/task6_basic_locomotion_intro.html"><code>task6_basic_locomotion_intro.html</code></a></div>
+<p class="intro">One call, loco_move(vx, vy, vyaw, duration_s), does the driving; the task is chaining a few into a reusable multi-stop &#x27;U&#x27; path.</p>
+<div class="note"><b>Note:</b> This notebook&#x27;s code cells are bare generic stubs (imports + one raise NotImplementedError) with no per-line hints. The &#x27;old&#x27; column below is that same generic stub for every sub-task.</div>
+
+<div class="task" id="task6_basic_locomotion-read-odometry-get-odom">
+<div class="task-head">
+<h3>Read odometry: get_odom() <span class="stat"><span class="add">+1</span> <span class="del">-3</span></span></h3>
+<p class="desc">Print the pose before and after any move so you have a baseline to compare against.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>print(g1.get_odom())</span></pre></div>
+</div>
+<div class="task" id="task6_basic_locomotion-loco-move-vx-vy-vyaw-duration-s">
+<div class="task-head">
+<h3>loco_move(vx, vy, vyaw, duration_s) <span class="stat"><span class="add">+4</span> <span class="del">-3</span></span></h3>
+<p class="desc">Sends a continuous velocity command and blocks for duration_s, then auto-calls loco_stop(). duration_s=None fires one Move() RPC and returns immediately, no auto-stop.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>before = g1.get_odom()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.loco_move(vx=0.2, vy=0, vyaw=0, duration_s=2)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>after = g1.get_odom()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>print(before, &quot;-&gt;&quot;, after)</span></pre></div>
+</div>
+<div class="task" id="task6_basic_locomotion-a-timed-multi-stop-path-walk-u-path-g1-o">
+<div class="task-head">
+<h3>A timed multi-stop path: walk_u_path(g1, on_stop=None) <span class="stat"><span class="add">+12</span> <span class="del">-5</span></span></h3>
+<p class="desc">Chains loco_move() legs/turns to trace a U shape, calling on_stop(g1, i) at each of the 3 stop points -- the exact hook Day 3 Task 1 reuses to play a gesture at each stop.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>def walk_u_path(g1, vx=0.15, vyaw=0.5, leg_s=2.0, turn_s=1.2, pause_s=1.0, on_stop=None):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    &quot;&quot;&quot;Drives an approximate U path as 3 timed legs with a turn between each.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    Calls on_stop(g1, stop_index) at each of the 3 stop points, if given -- this is</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    the hook Day 3 Task 1 uses to play a different arm gesture at each stop.&quot;&quot;&quot;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: chain loco_move() legs/turns below and call on_stop(g1, i) at each of the 3 stops.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    legs = [(vx, 0.0, 0.0, leg_s), (0.0, 0.0, vyaw, turn_s),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            (vx, 0.0, 0.0, leg_s), (0.0, 0.0, vyaw, turn_s),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            (vx, 0.0, 0.0, leg_s)]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    stop_index = 0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for i, (lvx, lvy, lvyaw, duration_s) in enumerate(legs):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        g1.loco_move(lvx, lvy, lvyaw, duration_s=duration_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if i % 2 == 0:  # after each straight leg, we are at a stop point</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            if on_stop is not None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                on_stop(g1, stop_index)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            time.sleep(pause_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            stop_index += 1</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    g1.loco_stop()</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task7_slam_operation_and_map_visualization">
+<h2>Task 7 — SLAM Operation and Map Visualization <span class="badge b-repo">Day 2</span></h2>
+<div class="file-row"><code>staging_day2/task7_slam_operation_and_map_visualization.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day2/task7_slam_operation_and_map_visualization_intro.html"><code>task7_slam_operation_and_map_visualization_intro.html</code></a></div>
+<p class="intro">The full SLAM lifecycle through sdk_wrapper.G1: build a map, save named points on it, navigate back to them -- and how to actually see the map while this is happening.</p>
+<div class="note"><b>Note:</b> This notebook&#x27;s code cells are bare generic stubs (imports + one raise NotImplementedError) with no per-line hints. The &#x27;old&#x27; column below is that same generic stub for every sub-task.</div>
+
+<div class="task" id="task7_slam_operation_and_map_visualization-mapping-lifecycle-start-mapping-stop-map">
+<div class="task-head">
+<h3>Mapping lifecycle: start_mapping()/stop_mapping() <span class="stat"><span class="add">+3</span> <span class="del">-3</span></span></h3>
+<p class="desc">Drive the robot around the space while mapping (reuse loco_move/walk_u_path from Task 6) so the LiDAR sees enough of the room before stop_mapping.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.start_mapping(slam_type=&quot;indoor&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.loco_move(vx=0.15, vy=0, vyaw=0.4, duration_s=8)  # or call walk_u_path(g1) from Task 6</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.stop_mapping(save_path=&quot;my_map&quot;)</span></pre></div>
+</div>
+<div class="task" id="task7_slam_operation_and_map_visualization-named-points-add-point-g1-name-remove-po">
+<div class="task-head">
+<h3>Named points: add_point(g1, name) / remove_point(name) <span class="stat"><span class="add">+9</span> <span class="del">-4</span></span></h3>
+<p class="desc">add_map_pose() only queues an unnamed pose for navigate(); to come back to a spot by name (what navigate_to_point() expects), maintain your own small JSON dict on disk, keyed by g1.get_slam_pose().</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import json</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from pathlib import Path</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>POINTS_PATH = &quot;slam_points.json&quot;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def add_point(g1, name, points_path=POINTS_PATH):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: read the existing points file (or start with {}), set points[name] = g1.get_slam_pose(), write it back.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    path = Path(points_path)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    points = json.loads(path.read_text()) if path.exists() else {}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    points[name] = list(g1.get_slam_pose())</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    path.write_text(json.dumps(points))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return points[name]</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def remove_point(name, points_path=POINTS_PATH):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: read the points file, delete the named entry if present, write it back.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    path = Path(points_path)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    points = json.loads(path.read_text()) if path.exists() else {}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    points.pop(name, None)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    path.write_text(json.dumps(points))</span></pre></div>
+</div>
+<div class="task" id="task7_slam_operation_and_map_visualization-relocate-and-save-1-2-named-points">
+<div class="task-head">
+<h3>relocate() and save 1-2 named points <span class="stat"><span class="add">+2</span> <span class="del">-3</span></span></h3>
+<p class="desc">Relocalize once against the saved map, then walk to a spot and save it by name.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.relocate()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>add_point(g1, &quot;pickup&quot;)</span></pre></div>
+</div>
+<div class="task" id="task7_slam_operation_and_map_visualization-navigate-to-a-saved-point-navigate-to-po">
+<div class="task-head">
+<h3>Navigate to a saved point: navigate_to_point() <span class="stat"><span class="add">+2</span> <span class="del">-3</span></span></h3>
+<p class="desc">Reads the named pose, sends it, and blocks until arrival or timeout, returning code/arrived/pose/notice.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>result = g1.navigate_to_point(&quot;pickup&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>print(result)</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task8_hl_arm_gestures">
+<h2>Task 8 — High-Level Gestures, Teach/Repeat, Pose Interpolation <span class="badge b-repo">Day 3</span></h2>
+<div class="file-row"><code>staging_day3/task8_hl_arm_gestures.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day3/task8_hl_arm_gestures_intro.html"><code>task8_hl_arm_gestures_intro.html</code></a></div>
+<p class="intro">The biggest single task in the course. Native high-level gestures, the rt/arm_sdk weight-ramp handoff, and general-purpose pose save/interpolate built up into teach/repeat.</p>
+<div class="note"><b>Note:</b> This notebook&#x27;s code cells are bare generic stubs -- no per-line hints.</div>
+
+<div class="task" id="task8_hl_arm_gestures-high-level-gestures-via-g1armactionclien">
+<div class="task-head">
+<h3>High-level gestures via G1ArmActionClient <span class="stat"><span class="add">+14</span> <span class="del">-3</span></span></h3>
+<p class="desc">G1ArmActionClient.ExecuteAction(action_id) triggers a documented gesture; must never run concurrently with an active rt/arm_sdk stream.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.g1.arm.g1_arm_action_client import G1ArmActionClient</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>HL_ARM_ACTIONS = {&quot;release arm&quot;: 99, &quot;clap&quot;: 17, &quot;face wave&quot;: 25, &quot;high wave&quot;: 26,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                   &quot;shake hand&quot;: 27, &quot;hug&quot;: 19}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>arm_action_client = G1ArmActionClient()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>arm_action_client.SetTimeout(10.0)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>arm_action_client.Init()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def exec_arm_action(name, release_after_s=None):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    code = int(arm_action_client.ExecuteAction(HL_ARM_ACTIONS[name]))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if release_after_s is not None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(release_after_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        release = int(arm_action_client.ExecuteAction(HL_ARM_ACTIONS[&quot;release arm&quot;]))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return release if code == 0 else code</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return code</span></pre></div>
+</div>
+<div class="task" id="task8_hl_arm_gestures-upper-body-pose-read-rt-arm-sdk-writer">
+<div class="task-head">
+<h3>Upper-body pose read + rt/arm_sdk writer <span class="stat"><span class="add">+25</span> <span class="del">-3</span></span></h3>
+<p class="desc">Every low-level helper reads the current pose from rt/lowstate and writes a complete LowCmd_ frame to rt/arm_sdk, including the weight byte at motor_cmd[29].</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.default import unitree_hg_msg_dds__LowCmd_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.unitree_hg.msg.dds_ import LowCmd_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.utils.crc import CRC</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>WAIST_JOINTS = (12, 13, 14)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>UPPER_BODY_JOINTS = list(WAIST_JOINTS) + list(range(15, 22)) + list(range(22, 29))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def current_upper_body_pose(timeout_s=3.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    deadline = time.time() + timeout_s</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    while time.time() &lt; deadline:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        msg = lowstate_sub.message</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if msg is not None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            return {j: float(msg.motor_state[j].q) for j in UPPER_BODY_JOINTS}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(0.02)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    raise TimeoutError(&quot;Timed out waiting for rt/lowstate&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>_crc = CRC()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>arm_sdk_pub = ChannelPublisher(&quot;rt/arm_sdk&quot;, LowCmd_); arm_sdk_pub.Init()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def write_arm_sdk_pose(targets, weight=1.0, kp=30.0, kd=1.5, waist_kp=480.0, waist_kd=12.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = unitree_hg_msg_dds__LowCmd_(); msg.mode_pr = 0; msg.mode_machine = 0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg.motor_cmd[29].q = max(0.0, min(1.0, weight))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for joint, q in targets.items():</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd = msg.motor_cmd[int(joint)]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd.mode = 1; cmd.q = float(q); cmd.dq = 0.0; cmd.tau = 0.0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd.kp = waist_kp if int(joint) in WAIST_JOINTS else kp</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd.kd = waist_kd if int(joint) in WAIST_JOINTS else kd</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg.crc = _crc.Crc(msg)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    arm_sdk_pub.Write(msg)</span></pre></div>
+</div>
+<div class="task" id="task8_hl_arm_gestures-release-arms-engage-arms-safe-controller">
+<div class="task-head">
+<h3>release_arms / engage_arms: safe controller handoff <span class="stat"><span class="add">+19</span> <span class="del">-3</span></span></h3>
+<p class="desc">Ramp the arm_sdk weight on an ease curve (3t^2 - 2t^3) from 1 to 0 or 0 to 1 -- every low-level helper must run this before/after it owns rt/arm_sdk.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def _ease(ratio):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return ratio * ratio * (3 - 2 * ratio)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def release_arms(steps=150, rate_hz=50.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    pose = current_upper_body_pose()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for i in range(steps + 1):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        weight = 1.0 - _ease(i / steps)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        write_arm_sdk_pose(pose, weight=weight, kp=30.0*weight, kd=1.5*weight,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>                            waist_kp=480.0*weight, waist_kd=12.0*weight)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(1.0 / rate_hz)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {&quot;final_weight&quot;: 0.0}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def engage_arms(steps=50, rate_hz=50.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    pose = current_upper_body_pose()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for i in range(steps + 1):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        weight = i / steps</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        write_arm_sdk_pose(pose, weight=weight)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(1.0 / rate_hz)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {&quot;final_weight&quot;: 1.0}</span></pre></div>
+</div>
+<div class="task" id="task8_hl_arm_gestures-save-current-ll-pose-name-interpolate-to">
+<div class="task-head">
+<h3>save_current_ll_pose(name) / interpolate_to_ll_pose(name_or_pose, ...) <span class="stat"><span class="add">+24</span> <span class="del">-3</span></span></h3>
+<p class="desc">Capture the current pose under a name (persisted to JSON), and smoothly interpolate to a saved or literal pose using the same ease curve.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import json</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from pathlib import Path</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>_ll_pose_path = Path(&quot;ll_poses.json&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def _load_ll_poses():</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return json.loads(_ll_pose_path.read_text()) if _ll_pose_path.exists() else {}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def save_current_ll_pose(name):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    pose = current_upper_body_pose()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    poses = _load_ll_poses()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    poses[str(name)] = pose</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    _ll_pose_path.write_text(json.dumps(poses, indent=2))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return pose</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def interpolate_to_ll_pose(name_or_pose, duration_s=4.0, steps=150):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if isinstance(name_or_pose, str):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        target = {int(j): float(q) for j, q in _load_ll_poses()[name_or_pose].items()}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    else:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        target = {int(j): float(q) for j, q in name_or_pose.items()}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    start = current_upper_body_pose()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for step in range(1, steps + 1):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        smooth = _ease(step / steps)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        frame = {j: start.get(j, q) + (q - start.get(j, q)) * smooth for j, q in target.items()}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        write_arm_sdk_pose(frame)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(duration_s / steps)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {&quot;target&quot;: target, &quot;steps&quot;: steps}</span></pre></div>
+</div>
+<div class="task" id="task8_hl_arm_gestures-teach-sequence-name-repeat-sequence-name">
+<div class="task-head">
+<h3>teach(sequence_name) / repeat(sequence_name) <span class="stat"><span class="add">+18</span> <span class="del">-3</span></span></h3>
+<p class="desc">teach appends the current pose as the next waypoint of a named, persisted sequence; repeat plays every waypoint back via interpolate_to_ll_pose.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>_sequence_path = Path(&quot;arm_sequences.json&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def _load_sequences():</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return json.loads(_sequence_path.read_text()) if _sequence_path.exists() else {}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def teach(sequence_name, reset=False):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    sequences = _load_sequences()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if reset or sequence_name not in sequences:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        sequences[sequence_name] = []</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    sequences[sequence_name].append(current_upper_body_pose())</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    _sequence_path.write_text(json.dumps(sequences, indent=2))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return len(sequences[sequence_name])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def repeat(sequence_name, waypoint_duration_s=3.0, steps_per_waypoint=100):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    waypoints = _load_sequences()[sequence_name]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for waypoint in waypoints:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        interpolate_to_ll_pose(waypoint, duration_s=waypoint_duration_s, steps=steps_per_waypoint)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {&quot;sequence&quot;: sequence_name, &quot;waypoints&quot;: len(waypoints)}</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task9_ll_control">
+<h2>Task 9 — Low-Level Joint Control + q/dq/kp/kd/tau Visualizer <span class="badge b-repo">Day 3</span></h2>
+<div class="file-row"><code>staging_day3/task9_ll_control.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day3/task9_ll_control_intro.html"><code>task9_ll_control_intro.html</code></a></div>
+<p class="intro">The full rt/lowcmd path (all 29 joints): message construction, CRC, freshness checking, move_ll_joint, and a live visualizer.</p>
+<div class="note"><b>Note:</b> This notebook&#x27;s code cells are bare generic stubs -- no per-line hints.</div>
+
+<div class="task" id="task9_ll_control-native-rt-lowcmd-publisher-message-const">
+<div class="task-head">
+<h3>Native rt/lowcmd publisher: message construction, CRC, and defaults <span class="stat"><span class="add">+29</span> <span class="del">-3</span></span></h3>
+<p class="desc">One LowCmd_ message is reused; every joint gets a full motor command; the CRC is recomputed on every write.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>from unitree_sdk2py.idl.default import unitree_hg_msg_dds__LowCmd_</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>from unitree_sdk2py.idl.unitree_hg.msg.dds_ import LowCmd_</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>from unitree_sdk2py.utils.crc import CRC</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>LOWCMD_JOINTS = list(range(0, 29))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>DEFAULT_KP = [60,60,60,100,40,40, 60,60,60,100,40,40, 60,40,40, 40,40,40,40,40,40,40, 40,40,40,40,40,40,40]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>DEFAULT_KD = [1,1,1,2,1,1, 1,1,1,2,1,1, 1,1,1, 1,1,1,1,1,1,1, 1,1,1,1,1,1,1]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>class LowCmdPublisher:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    def __init__(self):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.crc = CRC()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.pub = ChannelPublisher(&quot;rt/lowcmd&quot;, LowCmd_); self.pub.Init()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.msg = unitree_hg_msg_dds__LowCmd_(); self.msg.mode_pr = 0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    def write(self, q, mode_machine, kp=None, kd=None, dq=0.0, tau=0.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.msg.mode_machine = int(mode_machine)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        kp, kd = kp or DEFAULT_KP, kd or DEFAULT_KD</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        for i in LOWCMD_JOINTS:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            cmd = self.msg.motor_cmd[i]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            cmd.mode = 1; cmd.q = float(q[i]); cmd.dq = dq; cmd.tau = tau</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            cmd.kp, cmd.kd = float(kp[i]), float(kd[i])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.msg.crc = self.crc.Crc(self.msg)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.pub.Write(self.msg)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>lowcmd_pub = LowCmdPublisher()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def require_fresh(sub, name, max_age_s=0.5):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if not sub.fresh(max_age_s):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        raise RuntimeError(f&quot;{name} is stale or absent; refusing to command from it.&quot;)</span></pre></div>
+</div>
+<div class="task" id="task9_ll_control-move-ll-joint-joint-id-q-dq-kp-kd-tau">
+<div class="task-head">
+<h3>move_ll_joint(joint_id, q, dq, kp, kd, tau) <span class="stat"><span class="add">+15</span> <span class="del">-3</span></span></h3>
+<p class="desc">Commands one joint while holding every other joint at its currently observed position.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def current_q_mode(timeout_s=3.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    deadline = time.time() + timeout_s</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    while time.time() &lt; deadline:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        msg = lowstate_sub.message</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if msg is not None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            return [float(msg.motor_state[i].q) for i in LOWCMD_JOINTS], int(msg.mode_machine)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(0.02)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    raise TimeoutError(&quot;Timed out waiting for rt/lowstate&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def move_ll_joint(joint_id, q, dq=0.0, kp=40.0, kd=1.0, tau=0.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    require_fresh(lowstate_sub, &quot;rt/lowstate&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    q_all, mode_machine = current_q_mode()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    kp_all, kd_all = list(DEFAULT_KP), list(DEFAULT_KD)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    q_all[joint_id] = q; kp_all[joint_id] = kp; kd_all[joint_id] = kd</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    lowcmd_pub.write(q_all, mode_machine, kp=kp_all, kd=kd_all, dq=dq, tau=tau)</span></pre></div>
+</div>
+<div class="task" id="task9_ll_control-jupyter-ui-visualize-q-dq-kp-kd-tau-live">
+<div class="task-head">
+<h3>Jupyter UI: visualize q/dq/kp/kd/tau live <span class="stat"><span class="add">+52</span> <span class="del">-3</span></span></h3>
+<p class="desc">Stream command runs move_ll_joint at a fixed rate from slider values; Capture &amp; plot 3s compares commanded vs measured traces.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import ipywidgets as widgets</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>import threading</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>import matplotlib.pyplot as plt</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>joint_dd = widgets.Dropdown(options=list(range(29)), value=25, description=&quot;joint&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>q_slider = widgets.FloatSlider(value=0.0, min=-1.5, max=1.5, step=0.01, description=&quot;q&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>kp_slider = widgets.FloatSlider(value=40.0, min=0.0, max=100.0, step=1.0, description=&quot;kp&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>kd_slider = widgets.FloatSlider(value=1.0, min=0.0, max=5.0, step=0.1, description=&quot;kd&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>tau_slider = widgets.FloatSlider(value=0.0, min=-2.0, max=2.0, step=0.05, description=&quot;tau&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>stream_btn = widgets.ToggleButton(description=&quot;Stream command&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>plot_btn = widgets.Button(description=&quot;Capture &amp; plot 3s&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>out = widgets.Output()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>_stream_stop, _stream_thread = None, None</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def _stream_loop(stop_event):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    while not stop_event.is_set():</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        move_ll_joint(joint_dd.value, q_slider.value, kp=kp_slider.value, kd=kd_slider.value, tau=tau_slider.value)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(0.02)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def _on_stream_toggle(change):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    global _stream_stop, _stream_thread</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if change[&quot;new&quot;]:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        _stream_stop = threading.Event()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        _stream_thread = threading.Thread(target=_stream_loop, args=(_stream_stop,), daemon=True)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        _stream_thread.start()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    elif _stream_stop is not None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        _stream_stop.set(); _stream_thread.join()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>stream_btn.observe(_on_stream_toggle, names=&quot;value&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def _on_plot(_):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    joint = joint_dd.value</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    ts, qs, dqs, taus = [], [], [], []</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    start = time.time()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    while time.time() - start &lt; 3.0:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        msg = lowstate_sub.message</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if msg is not None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            ts.append(time.time() - start)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            qs.append(float(msg.motor_state[joint].q))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            dqs.append(float(msg.motor_state[joint].dq))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            taus.append(float(msg.motor_state[joint].tau_est))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(0.02)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    with out:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        out.clear_output(wait=True)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        fig, axes = plt.subplots(3, 1, figsize=(6, 6))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        axes[0].plot(ts, qs); axes[0].axhline(q_slider.value, ls=&quot;--&quot;); axes[0].set_ylabel(&quot;q&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        axes[1].plot(ts, dqs); axes[1].set_ylabel(&quot;dq&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        axes[2].plot(ts, taus); axes[2].axhline(tau_slider.value, ls=&quot;--&quot;); axes[2].set_ylabel(&quot;tau_est&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        plt.show()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>plot_btn.on_click(_on_plot)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>widgets.VBox([joint_dd, q_slider, kp_slider, kd_slider, tau_slider,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>              widgets.HBox([stream_btn, plot_btn]), out])</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task10_ik_control">
+<h2>Task 10 — End-Effector IK Control + Teleoperation UI <span class="badge b-repo">Day 3</span></h2>
+<div class="file-row"><code>staging_day3/task10_ik_control.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day3/task10_ik_control_intro.html"><code>task10_ik_control_intro.html</code></a></div>
+<p class="intro">A self-contained, position-only ik_move_ee(hand, dx, dy, dz) step function from the G1 URDF arm geometry, wrapped in a small teleop UI.</p>
+<div class="note"><b>Note:</b> This notebook&#x27;s code cells are bare generic stubs -- no per-line hints.</div>
+
+<div class="task" id="task10_ik_control-reuse-task-8-s-pose-arm-sdk-helpers-and-">
+<div class="task-head">
+<h3>Reuse Task 8&#x27;s pose/arm_sdk helpers, and Dex3 basics <span class="stat"><span class="add">+40</span> <span class="del">-3</span></span></h3>
+
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.default import unitree_hg_msg_dds__LowCmd_, unitree_hg_msg_dds__HandCmd_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.unitree_hg.msg.dds_ import LowCmd_, HandCmd_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.utils.crc import CRC</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>import sys</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from util import HAND_OPEN, HAND_CLOSED</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>WAIST_JOINTS = (12, 13, 14)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>LEFT_ARM_JOINTS = list(range(15, 22))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>RIGHT_ARM_JOINTS = list(range(22, 29))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>UPPER_BODY_JOINTS = list(WAIST_JOINTS) + LEFT_ARM_JOINTS + RIGHT_ARM_JOINTS</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def current_upper_body_pose(timeout_s=3.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    deadline = time.time() + timeout_s</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    while time.time() &lt; deadline:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        msg = lowstate_sub.message</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if msg is not None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            return {j: float(msg.motor_state[j].q) for j in UPPER_BODY_JOINTS}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(0.02)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    raise TimeoutError(&quot;Timed out waiting for rt/lowstate&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>_crc = CRC()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>arm_sdk_pub = ChannelPublisher(&quot;rt/arm_sdk&quot;, LowCmd_); arm_sdk_pub.Init()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def write_arm_sdk_pose(targets, weight=1.0, kp=30.0, kd=1.5, waist_kp=480.0, waist_kd=12.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = unitree_hg_msg_dds__LowCmd_(); msg.mode_pr = 0; msg.mode_machine = 0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg.motor_cmd[29].q = max(0.0, min(1.0, weight))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for joint, q in targets.items():</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd = msg.motor_cmd[int(joint)]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd.mode = 1; cmd.q = float(q); cmd.dq = 0.0; cmd.tau = 0.0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd.kp = waist_kp if int(joint) in WAIST_JOINTS else kp</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd.kd = waist_kd if int(joint) in WAIST_JOINTS else kd</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg.crc = _crc.Crc(msg)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    arm_sdk_pub.Write(msg)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>hand_pub = {&quot;right&quot;: ChannelPublisher(&quot;rt/dex3/right/cmd&quot;, HandCmd_)}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>hand_pub[&quot;right&quot;].Init()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def write_hand(targets, side=&quot;right&quot;, kp=0.8, kd=0.05, tau=0.02):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = unitree_hg_msg_dds__HandCmd_()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for i, q in enumerate(targets):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd = msg.motor_cmd[i]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd.mode = (i &amp; 0x0F) | (1 &lt;&lt; 4); cmd.q = float(q); cmd.dq = 0.0; cmd.tau = tau; cmd.kp = kp; cmd.kd = kd</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    hand_pub[side].Write(msg)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def open_hand(side=&quot;right&quot;): write_hand(HAND_OPEN[side], side=side)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def close_hand(side=&quot;right&quot;): write_hand(HAND_CLOSED[side], side=side)</span></pre></div>
+</div>
+<div class="task" id="task10_ik_control-ik-move-ee-hand-dx-dy-dz-position-only-d">
+<div class="task-head">
+<h3>ik_move_ee(hand, dx, dy, dz): position-only DLS IK step <span class="stat"><span class="add">+50</span> <span class="del">-3</span></span></h3>
+<p class="desc">Read pose -&gt; FK current -&gt; offset target -&gt; IK solve -&gt; clip delta to max_dq -&gt; ramp in eased steps. A failed solve returns success:False and never moves.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import numpy as np</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>from hand_pose_navigation.arm_fk import ArmFK</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>from hand_pose_navigation.arm_ik import ArmIK</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>_fk_cache, _ik_cache = {}, {}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def fk_solver(side):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if side not in _fk_cache:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        _fk_cache[side] = ArmFK(side, &quot;urdf&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return _fk_cache[side]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def ik_solver(side):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if side not in _ik_cache:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        _ik_cache[side] = ArmIK(side, &quot;dls&quot;, max_iter=24, tol_pos_m=0.005, tol_rot_rad=0.02)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return _ik_cache[side]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def _ease(ratio):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return ratio * ratio * (3 - 2 * ratio)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def ik_move_ee(hand, dx=0.0, dy=0.0, dz=0.0, max_speed=0.25, max_dq=0.15, rate_hz=50.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    side = &quot;right&quot; if str(hand).lower().startswith(&quot;r&quot;) else &quot;left&quot;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    joints = RIGHT_ARM_JOINTS if side == &quot;right&quot; else LEFT_ARM_JOINTS</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    current = current_upper_body_pose()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    q_init = np.array([current[j] for j in joints])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    fk = fk_solver(side)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    target_T = fk.compute_arm(q_init).copy()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    target_T[0, 3] += dx</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    target_T[1, 3] += dy if side == &quot;left&quot; else -dy</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    target_T[2, 3] += dz</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    q_sol, info = ik_solver(side).solve(target_T, q_init=q_init)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if q_sol is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return {&quot;success&quot;: False, &quot;ik&quot;: info}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    delta = np.clip(np.asarray(q_sol) - q_init, -max_dq, max_dq)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    target_q = q_init + delta</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    target = dict(current)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for i, j in enumerate(joints):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        target[j] = float(target_q[i])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    remaining = max(abs(target[j] - current[j]) for j in joints)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    steps = max(1, int(np.ceil(remaining / max(1e-4, max_speed / rate_hz))))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for step in range(1, steps + 1):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        smooth = _ease(step / steps)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        frame = {j: current[j] + (target[j]-current[j])*smooth for j in joints}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        write_arm_sdk_pose({**current, **frame})</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(1.0 / rate_hz)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {&quot;success&quot;: True, &quot;ik&quot;: info, &quot;steps&quot;: steps}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def current_palm_xyz(hand=&quot;right&quot;):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    side = &quot;right&quot; if str(hand).lower().startswith(&quot;r&quot;) else &quot;left&quot;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    joints = RIGHT_ARM_JOINTS if side == &quot;right&quot; else LEFT_ARM_JOINTS</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    current = current_upper_body_pose()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    q = np.array([current[j] for j in joints])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return tuple(float(v) for v in fk_solver(side).compute_arm(q)[:3, 3])</span></pre></div>
+</div>
+<div class="task" id="task10_ik_control-fsm-mode-helper-for-the-panel-below">
+<div class="task-head">
+<h3>FSM mode helper (for the panel below) <span class="stat"><span class="add">+5</span> <span class="del">-3</span></span></h3>
+<p class="desc">FSM 500, not 501, for walk on this waist-locked hardware.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.g1.loco.g1_loco_client import LocoClient</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>FSM_IDS = {&quot;zero_torque&quot;: 0, &quot;damp&quot;: 1, &quot;prepare&quot;: 4, &quot;walk&quot;: 500, &quot;run&quot;: 802}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>loco = LocoClient(); loco.SetTimeout(5.0); loco.Init()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def set_fsm(name):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return int(loco.SetFsmId(FSM_IDS[name]))</span></pre></div>
+</div>
+<div class="task" id="task10_ik_control-teleoperation-panel-jog-buttons-fsm-rele">
+<div class="task-head">
+<h3>Teleoperation panel: jog buttons + FSM + release/re-engage + open/close hand <span class="stat"><span class="add">+40</span> <span class="del">-3</span></span></h3>
+
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>import ipywidgets as widgets</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>hand_select = widgets.ToggleButtons(options=[&quot;right&quot;, &quot;left&quot;], value=&quot;right&quot;, description=&quot;hand&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>step_m = 0.02</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def jog(axis, sign):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    dx = dy = dz = 0.0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if axis == &quot;x&quot;: dx = sign * step_m</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if axis == &quot;y&quot;: dy = sign * step_m</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if axis == &quot;z&quot;: dz = sign * step_m</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return ik_move_ee(hand_select.value, dx=dx, dy=dy, dz=dz)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>jog_buttons = widgets.GridBox([</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    widgets.Button(description=f&quot;{sign}{axis.upper()}&quot;) for axis in &quot;xyz&quot; for sign in (&quot;+&quot;, &quot;-&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>], layout=widgets.Layout(grid_template_columns=&quot;repeat(2, 80px)&quot;))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>for btn, (axis, sign) in zip(jog_buttons.children, [(a, s) for a in &quot;xyz&quot; for s in (1, -1)]):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    btn.on_click(lambda _b, axis=axis, sign=sign: jog(axis, sign))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>fsm_row = widgets.HBox([</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    widgets.Button(description=&quot;damp&quot;, button_style=&quot;warning&quot;),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    widgets.Button(description=&quot;prepare&quot;),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    widgets.Button(description=&quot;walk&quot;),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>fsm_row.children[0].on_click(lambda _b: set_fsm(&quot;damp&quot;))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>fsm_row.children[1].on_click(lambda _b: set_fsm(&quot;prepare&quot;))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>fsm_row.children[2].on_click(lambda _b: set_fsm(&quot;walk&quot;))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>handoff_row = widgets.HBox([</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    widgets.Button(description=&quot;release_arms&quot;),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    widgets.Button(description=&quot;engage_arms&quot;),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>handoff_row.children[0].on_click(lambda _b: release_arms())</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>handoff_row.children[1].on_click(lambda _b: engage_arms())</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>hand_row = widgets.HBox([</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    widgets.Button(description=&quot;open_hand&quot;),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    widgets.Button(description=&quot;close_hand&quot;),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>hand_row.children[0].on_click(lambda _b: open_hand(hand_select.value))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>hand_row.children[1].on_click(lambda _b: close_hand(hand_select.value))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>widgets.VBox([hand_select, jog_buttons, fsm_row, handoff_row, hand_row])</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task11_dex3_gradual_gripping">
+<h2>Task 11 — Dex3 Gradual Gripping (baseline, close, and open) <span class="badge b-repo">Day 3</span></h2>
+<div class="file-row"><code>staging_day3/task11_dex3_gradual_gripping.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day3/task11_dex3_gradual_gripping_intro.html"><code>task11_dex3_gradual_gripping_intro.html</code></a></div>
+<p class="intro">Native HandCmd message construction, a calibrated tactile-aware gradual_close, and a symmetric, gentle gradual_open.</p>
+<div class="note"><b>Note:</b> This notebook&#x27;s code cells are bare generic stubs -- no per-line hints.</div>
+
+<div class="task" id="task11_dex3_gradual_gripping-tactile-subscriber-hand-publisher">
+<div class="task-head">
+<h3>Tactile subscriber + hand publisher <span class="stat"><span class="add">+27</span> <span class="del">-3</span></span></h3>
+<p class="desc">HandState_ exposes motor_state (per-joint q/dq/tau) and press_sensor_state (tactile pressure arrays).</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.default import unitree_hg_msg_dds__HandCmd_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from unitree_sdk2py.idl.unitree_hg.msg.dds_ import HandCmd_, HandState_</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>import sys</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>from util import HAND_JOINT_NAMES, HAND_OPEN, HAND_CLOSED</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>class Latest:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    def __init__(self, topic, message_type, queue_len=10):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.message = None; self.timestamp = 0.0</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.subscriber = ChannelSubscriber(topic, message_type)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.subscriber.Init(self._callback, queue_len)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    def _callback(self, message):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        self.message = message; self.timestamp = time.time()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>hand_pubs = {&quot;right&quot;: ChannelPublisher(&quot;rt/dex3/right/cmd&quot;, HandCmd_)}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>hand_pubs[&quot;right&quot;].Init()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>hand_state_subs = {&quot;right&quot;: Latest(&quot;rt/dex3/right/state&quot;, HandState_, 20)}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>_last_hand_targets = {}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def write_hand(targets, side=&quot;right&quot;, kp=0.8, kd=0.05, tau=0.02):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = unitree_hg_msg_dds__HandCmd_()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for i, q in enumerate(targets):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd = msg.motor_cmd[i]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd.mode = (i &amp; 0x0F) | (1 &lt;&lt; 4)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        cmd.q = float(q); cmd.dq = 0.0; cmd.tau = tau; cmd.kp = kp; cmd.kd = kd</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    hand_pubs[side].Write(msg)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    _last_hand_targets[side] = list(targets)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def tactile_samples(side=&quot;right&quot;):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    msg = hand_state_subs[side].message</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if msg is None:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        return []</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return [float(v) for sensor in msg.press_sensor_state for v in sensor.pressure]</span></pre></div>
+</div>
+<div class="task" id="task11_dex3_gradual_gripping-measure-baseline-unloaded-tactile-noise-">
+<div class="task-head">
+<h3>measure_baseline(): unloaded tactile noise floor <span class="stat"><span class="add">+9</span> <span class="del">-3</span></span></h3>
+<p class="desc">Approved thresholds are empirical per installation and per object class, never a constant copied from another robot.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def measure_baseline(side=&quot;right&quot;, duration_s=2.0):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    samples = []</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    deadline = time.time() + duration_s</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    while time.time() &lt; deadline:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        samples.extend(tactile_samples(side))</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(0.02)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    if not samples:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        raise RuntimeError(&quot;No tactile samples received; check the HandState_ subscriber.&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {&quot;max&quot;: max(samples), &quot;mean&quot;: sum(samples) / len(samples), &quot;n&quot;: len(samples)}</span></pre></div>
+</div>
+<div class="task" id="task11_dex3_gradual_gripping-gradual-close-threshold">
+<div class="task-head">
+<h3>gradual_close(threshold, ...) <span class="stat"><span class="add">+11</span> <span class="del">-3</span></span></h3>
+<p class="desc">Interpolate from HAND_OPEN to HAND_CLOSED in small steps, stopping the moment any tactile sensor crosses threshold.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def gradual_close(threshold, side=&quot;right&quot;, steps=40, delay_s=0.05):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    start = _last_hand_targets.get(side, HAND_OPEN[side])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for step in range(1, steps + 1):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        a = step / steps</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        frame = [x + (y-x)*a for x, y in zip(start, HAND_CLOSED[side])]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        write_hand(frame, side=side)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(delay_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        samples = tactile_samples(side)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        if samples and max(samples) &gt;= threshold:</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>            return {&quot;contact&quot;: True, &quot;step&quot;: step, &quot;side&quot;: side}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {&quot;contact&quot;: False, &quot;step&quot;: steps, &quot;side&quot;: side}</span></pre></div>
+</div>
+<div class="task" id="task11_dex3_gradual_gripping-gradual-open-the-graceful-release">
+<div class="task-head">
+<h3>gradual_open(...): the graceful release <span class="stat"><span class="add">+8</span> <span class="del">-3</span></span></h3>
+<p class="desc">Ramps smoothly from wherever the hand is currently commanded back to HAND_OPEN, with no tactile early-stop.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: Implement this section using the preceding task description and day slides.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># Keep robot commands conservative; test observation/state code before actuation.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>def gradual_open(side=&quot;right&quot;, steps=40, delay_s=0.05):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    start = _last_hand_targets.get(side, HAND_CLOSED[side])</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    for step in range(1, steps + 1):</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        a = step / steps</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        frame = [x + (y-x)*a for x, y in zip(start, HAND_OPEN[side])]</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        write_hand(frame, side=side)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>        time.sleep(delay_s)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return {&quot;step&quot;: steps, &quot;side&quot;: side}</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task12_openai_chatbot_basic">
+<h2>Task 12 — Text Chatbot with the OpenAI API <span class="badge b-repo">Day 4</span></h2>
+<div class="file-row"><code>staging_day4/task12_openai_chatbot_basic.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day4/task12_openai_chatbot_basic_intro.html"><code>task12_openai_chatbot_basic_intro.html</code></a></div>
+<p class="intro">Text in (English or German), a reply from the OpenAI API, printed and spoken back through g1.say() -- the foundation Tasks 13-15 extend.</p>
+<div class="note"><b>Note:</b> This notebook&#x27;s code cells carry per-line TODO hints (like Day 1), not the generic Days 2-4 stub -- teilnehmer13 receives the solved version shown here; every other participant receives the unsolved (TODO) version via restage_day4.sh.</div>
+
+<div class="task" id="task12_openai_chatbot_basic-construct-the-wrapper-and-the-openai-cli">
+<div class="task-head">
+<h3>Construct the wrapper and the OpenAI client <span class="stat"><span class="add">+7</span> <span class="del">-4</span></span></h3>
+<p class="desc">openai_api_util.get_client() reads OPENAI_API_KEY from the environment automatically.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: import sys, add &quot;..&quot; to sys.path, import G1 from sdk_wrapper and openai_api_util.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1 = G1(iface=&quot;eth0&quot;, domain_id=0)</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: client = openai_api_util.get_client()</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>import sys</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>sys.path.append(&quot;..&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>from sdk_wrapper import G1</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>import openai_api_util</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1 = G1(iface=&quot;eth0&quot;, domain_id=0)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>client = openai_api_util.get_client()</span></pre></div>
+</div>
+<div class="task" id="task12_openai_chatbot_basic-one-chat-turn-chat-turn-text">
+<div class="task-head">
+<h3>One chat turn: chat_turn(text) <span class="stat"><span class="add">+6</span> <span class="del">-3</span></span></h3>
+<p class="desc">openai_api_util.chat_reply(client, text, history=history) returns the model&#x27;s reply; append both sides to history yourself.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-ctx"><span class="dl-mark"> </span>history = []</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>&nbsp;</span>
+<span class="dl dl-ctx"><span class="dl-mark"> </span>def chat_turn(text):</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: call openai_api_util.chat_reply(client, text, history=history) and store it in `reply`.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    # TODO: append the user line and the reply to history, print(reply), then g1.say(reply, language=&quot;DE&quot;).</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>    raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    reply = openai_api_util.chat_reply(client, text, history=history)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: text})</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: reply})</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    print(reply)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    g1.say(reply, language=&quot;DE&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    return reply</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task13_openai_chatbot_rag">
+<h2>Task 13 — Knowledge (RAG) for the Chatbot <span class="badge b-repo">Day 4</span></h2>
+<div class="file-row"><code>staging_day4/task13_openai_chatbot_rag.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day4/task13_openai_chatbot_rag_intro.html"><code>task13_openai_chatbot_rag_intro.html</code></a></div>
+<p class="intro">Extend Task 12&#x27;s chat_turn so it can answer questions using g1_academy_knowledge_de.json -- retrieve relevant facts first, then let the model answer using them.</p>
+<div class="note"><b>Note:</b> Mostly a Codex task: the notebook gives the exact prompt (see the intro page) and only one small loader cell is pre-authored here. No fixed &#x27;solved&#x27; answer exists for the Codex-written function -- teilnehmer13 receives the same unsolved notebook as everyone else for this task.</div>
+
+<div class="task" id="task13_openai_chatbot_rag-load-the-knowledge-base">
+<div class="task-head">
+<h3>Load the knowledge base <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">openai_api_util.load_knowledge_base(path) flattens the JSON file into {question, answer, category} rows.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: knowledge = openai_api_util.load_knowledge_base(&quot;g1_academy_knowledge_de.json&quot;)</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>knowledge = openai_api_util.load_knowledge_base(&quot;g1_academy_knowledge_de.json&quot;)</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task14_openai_chatbot_gestures_and_movement">
+<h2>Task 14 — Gestures and Movement Commands <span class="badge b-repo">Day 4</span></h2>
+<div class="file-row"><code>staging_day4/task14_openai_chatbot_gestures_and_movement.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day4/task14_openai_chatbot_gestures_and_movement_intro.html"><code>task14_openai_chatbot_gestures_and_movement_intro.html</code></a></div>
+<p class="intro">Extend Task 13&#x27;s chatbot with intention-announcing, high-level gestures (face_wave, clap, ...), and small fixed step/turn movement commands.</p>
+<div class="note"><b>Note:</b> Mostly a Codex task (see the intro page&#x27;s prompt) -- chat_turn_with_actions itself has no fixed &#x27;solved&#x27; answer, so teilnehmer13 receives the same unsolved notebook as everyone else for this task.</div>
+
+<div class="task" id="task14_openai_chatbot_gestures_and_movement-gesture-movement-tables-and-walk-mode">
+<div class="task-head">
+<h3>Gesture/movement tables and walk_mode <span class="stat"><span class="add">+11</span> <span class="del">-4</span></span></h3>
+<p class="desc">GESTURES maps a name to a no-argument g1 method; MOVES maps a name to a fixed (vx, vy, vyaw) triple, always run for duration_s=1.0.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1.walk_mode() -- movement commands below need walk_mode active.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: build a GESTURES dict (name -&gt; g1 method, e.g. &quot;wave&quot;: g1.face_wave) and a MOVES dict</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># (name -&gt; (vx, vy, vyaw), e.g. &quot;forward&quot;: (0.15, 0, 0)) from the tables above.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.walk_mode()  # movement commands below need walk_mode active</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>GESTURES = {</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;wave&quot;: g1.face_wave, &quot;high wave&quot;: g1.high_wave, &quot;clap&quot;: g1.clap,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;shake hand&quot;: g1.shake_hand, &quot;hug&quot;: g1.hug, &quot;kiss&quot;: g1.left_kiss,</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>}</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>MOVES = {</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;forward&quot;: (0.15, 0, 0), &quot;backward&quot;: (-0.15, 0, 0),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;left&quot;: (0, 0.15, 0), &quot;right&quot;: (0, -0.15, 0),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>    &quot;turn left&quot;: (0, 0, 0.5), &quot;turn right&quot;: (0, 0, -0.5),</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>}</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task15_openai_chatbot_vision">
+<h2>Task 15 — Vision: “What Do You See?” <span class="badge b-repo">Day 4</span></h2>
+<div class="file-row"><code>staging_day4/task15_openai_chatbot_vision.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day4/task15_openai_chatbot_vision_intro.html"><code>task15_openai_chatbot_vision_intro.html</code></a></div>
+<p class="intro">Extend Task 14&#x27;s assistant to answer questions about its camera view, using g1.get_rgbd()[&#x27;rgb_jpeg&#x27;] and openai_api_util.describe_image().</p>
+<div class="note"><b>Note:</b> Mostly a Codex task (see the intro page&#x27;s prompt) -- chat_turn_with_vision itself has no fixed &#x27;solved&#x27; answer, so teilnehmer13 receives the same unsolved notebook as everyone else for this task.</div>
+
+<div class="task" id="task15_openai_chatbot_vision-check-the-camera-stream">
+<div class="task-head">
+<h3>Check the camera stream <span class="stat"><span class="add">+2</span> <span class="del">-2</span></span></h3>
+<p class="desc">get_rgbd() returns None (or a dict without rgb_jpeg) when no camera stream is running -- check before calling describe_image.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: frame = g1.get_rgbd(); assert it and frame.get(&quot;rgb_jpeg&quot;) are truthy.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>frame = g1.get_rgbd()</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>assert frame and frame.get(&quot;rgb_jpeg&quot;), &quot;No camera frame available -- is the camera stream running?&quot;</span></pre></div>
+</div>
+</section>
+
+<section class="notebook" id="task16_slam_pickup_delivery">
+<h2>Task 16 — SLAM Pickup and Delivery <span class="badge b-repo">Day 4</span></h2>
+<div class="file-row"><code>staging_day4/task16_slam_pickup_delivery.ipynb</code> &middot;
+knowledge/build reference: <a href="staging_day4/task16_slam_pickup_delivery_intro.html"><code>task16_slam_pickup_delivery_intro.html</code></a></div>
+<p class="intro">The capstone task: map a space, save two named points (reusing Day 2&#x27;s add_point/remove_point), then fetch an object from one point and deliver it to the other using a saved arm pose and the Dex3 hand.</p>
+<div class="note"><b>Note:</b> This notebook&#x27;s code cells carry per-line TODO hints (like Day 1), not the generic Days 2-4 stub -- teilnehmer13 receives the solved version shown here; every other participant receives the unsolved (TODO) version via restage_day4.sh.</div>
+
+<div class="task" id="task16_slam_pickup_delivery-construct-the-wrapper-and-reach-walk-mod">
+<div class="task-head">
+<h3>Construct the wrapper and reach walk_mode <span class="stat"><span class="add">+6</span> <span class="del">-4</span></span></h3>
+<p class="desc">Same construction and mode-ladder pattern as every other Day 2-4 task.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: import sys, add &quot;..&quot; to sys.path, import G1 from sdk_wrapper.</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1 = G1(iface=&quot;eth0&quot;, domain_id=0)</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: step g1.damp_mode() -&gt; g1.prepare_mode() -&gt; g1.walk_mode().</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>import sys</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>sys.path.append(&quot;..&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>from sdk_wrapper import G1</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>&nbsp;</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1 = G1(iface=&quot;eth0&quot;, domain_id=0)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.damp_mode(); g1.prepare_mode(); g1.walk_mode()</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-start-mapping">
+<div class="task-head">
+<h3>start_mapping <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Begins building a map from the LiDAR.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1.start_mapping(slam_type=&quot;indoor&quot;)</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.start_mapping(slam_type=&quot;indoor&quot;)</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-stop-mapping">
+<div class="task-head">
+<h3>stop_mapping <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Drive the robot around between start_mapping and stop_mapping so the LiDAR sees enough of the room.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: drive the robot around (see the hint above), then g1.stop_mapping(save_path=&quot;my_map&quot;)</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.stop_mapping(save_path=&quot;my_map&quot;)</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-relocate">
+<div class="task-head">
+<h3>relocate <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Relocalizes against the saved map at the current/last-known pose.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1.relocate()</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.relocate()</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-named-points-add-point-pickup-add-point-">
+<div class="task-head">
+<h3>Named points: add_point(&quot;pickup&quot;) / add_point(&quot;dropoff&quot;) <span class="stat"><span class="add">+2</span> <span class="del">-3</span></span></h3>
+<p class="desc">Walk to the object, save it as &quot;pickup&quot;; walk to the delivery spot, save it as &quot;dropoff&quot; -- the same add_point/remove_point helper from Day 2, reused unchanged.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: walk to the object, then add_point(g1, &quot;pickup&quot;).</span>
+<span class="dl dl-del"><span class="dl-mark">-</span># TODO: walk to the delivery spot, then add_point(g1, &quot;dropoff&quot;).</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>add_point(g1, &quot;pickup&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>add_point(g1, &quot;dropoff&quot;)</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-navigate-to-point-pickup">
+<div class="task-head">
+<h3>navigate_to_point(&quot;pickup&quot;) <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Navigates to the saved pickup point and blocks until arrival.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1.navigate_to_point(&quot;pickup&quot;)</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.navigate_to_point(&quot;pickup&quot;)</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-open-dex3-hand-before-reaching-in">
+<div class="task-head">
+<h3>open_dex3_hand (before reaching in) <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Open the hand before moving the arm toward the object.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1.open_dex3_hand()  -- open before reaching in</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.open_dex3_hand()</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-load-the-saved-pose-and-interpolate-to-p">
+<div class="task-head">
+<h3>Load the saved pose and interpolate_to_pose <span class="stat"><span class="add">+3</span> <span class="del">-2</span></span></h3>
+<p class="desc">right_arm_forward_pose.json is a flat {joint_id: q} dict, ready to pass straight to interpolate_to_pose -- no need to call save() first.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: load right_arm_forward_pose.json with json.load(...), then g1.interpolate_to_pose(pose).</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>import json</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>pose = json.loads(open(&quot;right_arm_forward_pose.json&quot;).read())</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.interpolate_to_pose(pose)</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-close-dex3-hand-grip-the-object">
+<div class="task-head">
+<h3>close_dex3_hand (grip the object) <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Grip once the hand is positioned around the object.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1.close_dex3_hand()  -- grip the object</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.close_dex3_hand()</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-navigate-to-point-dropoff">
+<div class="task-head">
+<h3>navigate_to_point(&quot;dropoff&quot;) <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Navigates to the saved dropoff point and blocks until arrival.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1.navigate_to_point(&quot;dropoff&quot;)</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.navigate_to_point(&quot;dropoff&quot;)</span></pre></div>
+</div>
+<div class="task" id="task16_slam_pickup_delivery-open-dex3-hand-release-the-object">
+<div class="task-head">
+<h3>open_dex3_hand (release the object) <span class="stat"><span class="add">+1</span> <span class="del">-2</span></span></h3>
+<p class="desc">Release once at the delivery point.</p>
+</div>
+<div class="diff-wrap"><pre class="diff"><span class="dl dl-del"><span class="dl-mark">-</span># TODO: g1.open_dex3_hand()  -- release the object</span>
+<span class="dl dl-del"><span class="dl-mark">-</span>raise NotImplementedError(&quot;Complete this task section&quot;)</span>
+<span class="dl dl-add"><span class="dl-mark">+</span>g1.open_dex3_hand()</span></pre></div>
+</div>
+</section>
+</main>
+</div>
+
+<footer>
+  <div id="sources"><b>Source of truth:</b> this page is generated by diffing every
+  <code>## Task N</code> code cell in <code>staging_day1/task1_sdkwrapper_usage.ipynb</code> through
+  <code>staging_day4/task16_slam_pickup_delivery.ipynb</code> against a correct reference implementation, using
+  a line-level <code>difflib</code> comparison of matching code cells. Task descriptions are copied/adapted
+  from each notebook&apos;s own markdown cells and the matching <code>day&lt;N&gt;_slides.html</code>
+  "Knowledge"/"Task" slides. Reference implementations are cross-checked against
+  <code>sdk_wrapper.py</code> (the finished <code>G1</code> class this whole course reconstructs),
+  <code>util.py</code>, and <code>slam_util.py</code>.</div>
+  <p>Regenerate this page any time a staged participant notebook changes &mdash; the previous version of
+  this page documented an earlier, five-notebook <code>*_participant.ipynb</code>/<code>solved/*_solution.ipynb</code>
+  curriculum that no longer exists anywhere in this repository; it has been fully replaced by the diffs
+  above for the current 13-task curriculum.</p>
+</footer>
+
+</body>
+</html>

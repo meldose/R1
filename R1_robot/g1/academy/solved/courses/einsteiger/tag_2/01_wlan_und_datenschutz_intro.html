@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WLAN-Verbindung und Datenschutz</title>
+<style>
+:root{--ink:#1d2433;--muted:#5b6475;--line:#d9dee7;--bg:#f6f7f9;--accent:#0b6bcb;--accent-soft:#e7f1fc;
+--warn:#b45309;--warn-soft:#fff4e5;--danger:#b42318;--danger-soft:#fdecea;--ok:#067647;--ok-soft:#e8f6ee}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:960px;margin:0 auto;padding:32px 28px 64px;background:#fff;min-height:100vh}
+header.top{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}
+.crumb{color:var(--muted);font-size:14px;letter-spacing:.02em;text-transform:uppercase}
+h1{font-size:30px;line-height:1.25;margin:6px 0 10px}
+h2{font-size:21px;margin:34px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:22px 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.lead{font-size:18px;color:var(--muted);margin:0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg)}
+pre.code{background:#0f1720;color:#e6edf3;padding:12px 14px;border-radius:6px;overflow:auto;font-size:14px;line-height:1.45}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.92em}
+:not(pre)>code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.box{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:4px;margin:14px 0}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.danger{border-color:var(--danger);background:var(--danger-soft)}
+.box.ok{border-color:var(--ok);background:var(--ok-soft)}
+figure{margin:16px 0;text-align:center}
+figure img{border:1px solid var(--line);border-radius:6px}
+figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+ol.units{padding-left:0;list-style:none;counter-reset:u}
+ol.units>li{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+ol.units .t{font-weight:600}
+.files{font-size:14px;color:var(--muted)}
+footer{margin-top:48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="crumb">G1 Academy – Einsteiger · Tag 2 · Einheit 01</div>
+<h1>WLAN-Verbindung und Datenschutz</h1>
+<p class="lead">Wie der Roboter vernetzt ist – und wie man verantwortungsvoll mit seinen Daten umgeht.</p>
+<div class="meta"><span class="chip">Theorie + Praxis</span><span class="chip">45 min</span></div>
+</header>
+<h2>Lernziele</h2><ul><li>Das interne Roboternetz und das WLAN unterscheiden.</li><li>Netzwerkschnittstellen und Erreichbarkeit selbst prüfen.</li><li>Erkennen, welche Roboterdaten personenbezogen sein können.</li><li>Grundregeln für den sicheren Umgang mit Daten und Zugangsschlüsseln anwenden.</li></ul>
+<h2>Zwei Netze</h2><table><thead><tr><th>Netz</th><th>Schnittstelle</th><th>Wozu</th></tr></thead><tbody><tr><td>Roboter-intern 192.168.123.0/24</td><td><code>eth0</code></td><td>Mainboard (.161), Jetson (.164), LiDAR (.120) – hier läuft DDS</td></tr><tr><td>WLAN</td><td>Name beginnt mit <code>wl</code> (<code>wlan0</code> oder USB-Stick <code>wlx…</code>)</td><td>Euer Laptop → JupyterHub; Internet für Updates und Cloud-KI</td></tr></tbody></table><ul><li>Robotersteuerung läuft <strong>immer</strong> über <code>eth0</code> – deshalb <code>G1(iface="eth0")</code>.</li><li>Ins WLAN kommt der Roboter über die Unitree-App oder auf dem Jetson mit <code>nmcli</code> (Trainer).</li><li>Einen eigenen Access Point bietet der Roboter für die App-Ersteinrichtung.</li></ul>
+<h2>Welche Daten erzeugt der Roboter?</h2><table><thead><tr><th>Quelle</th><th>Daten</th><th>Personenbezug möglich?</th></tr></thead><tbody><tr><td>Kamera (RealSense)</td><td>Farb- und Tiefenbilder</td><td><strong>Ja</strong> – Gesichter, Personen im Raum</td></tr><tr><td>Mikrofone</td><td>Sprache</td><td><strong>Ja</strong> – Stimmen, Gesprächsinhalte</td></tr><tr><td>LiDAR / SLAM-Karte</td><td>3D-Punktwolke, Raumkarte</td><td>Teilweise – Grundriss von Räumen</td></tr><tr><td>Logs, Notebooks</td><td>Zeitstempel, Benutzernamen</td><td>Teilweise</td></tr><tr><td>Gelenk- und IMU-Daten</td><td>Winkel, Kräfte</td><td>In der Regel nein</td></tr></tbody></table>
+<h2>Grundsätze (DSGVO)</h2><ul><li><strong>Zweckbindung:</strong> Nur für den Kurszweck aufnehmen.</li><li><strong>Datenminimierung:</strong> Nur so viel wie nötig – lieber ein Einzelbild als ein Video.</li><li><strong>Transparenz und Einwilligung:</strong> Personen im Bild vorher fragen.</li><li><strong>Speicherbegrenzung:</strong> Aufnahmen nach dem Kurs löschen.</li><li><strong>Lokal vor Cloud:</strong> Ollama läuft auf dem Roboter. Bilder an die OpenAI-API verlassen das Gerät.</li></ul><div class="box hint">Diese Seite ist eine Einführung, keine Rechtsberatung. Verbindlich sind die Regeln eures Unternehmens.</div>
+<h2>Zugangsschlüssel</h2><ul><li>API-Schlüssel (z. B. <code>OPENAI_API_KEY</code>) sind Passwörter: nicht ausgeben, nicht in Notebooks schreiben, nicht teilen.</li><li>Sie stehen als Umgebungsvariable bereit – im Code nur <code>os.environ[...]</code> verwenden, nie den Wert.</li><li>Eure Home-Ordner sind privat; andere Teilnehmer können eure Dateien nicht lesen.</li></ul>
+<h2>Aufgabe</h2><p class="files">Notebook: <code>01_wlan_und_datenschutz.ipynb</code></p><ul><li>Netzwerkschnittstellen und Erreichbarkeit im Notebook prüfen.</li><li>Datenschutz-Fragen im Notebook beantworten.</li></ul>
+<h2>Sicherheit</h2><div class="box danger"><ul><li>Diese Einheit bewegt den Roboter nicht. Ändert keine Netzwerkeinstellungen – das ist Aufgabe des Trainers.</li></ul></div>
+<footer>EF Robotics · G1 Humanoid Academy</footer>
+</main>
+</body>
+</html>

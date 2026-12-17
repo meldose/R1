@@ -1,0 +1,108 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Tests / coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Claude / Codex / AI tools
+.claude/
+.codex/
+.aider*
+.continue/
+
+# GTK / desktop
+.gtk-*
+.gtkrc*
+.config/gtk-*/
+
+# Credentials & secrets
+.env
+.env.*
+*.env
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.creds
+*_rsa
+*_dsa
+*_ecdsa
+*_ed25519
+*.pub
+service_account*.json
+*credentials*.json
+*secret*.json
+*token*.json
+auth.json
+config.json.local
+
+# API keys / tokens
+.netrc
+.npmrc
+.pypirc
+
+# Logs
+*.log
+logs/
+log/
+
+# Data / recordings
+*.jsonl
+*.csv
+
+# Local model weights
+g1/modules/scripts/ollama_ai/weights/
+g1/modules/scripts/ollama_ai/*.pt
+g1/academy/visualizations/weights/
+g1/academy/visualizations/*.pt
+
+# Altegro edge runtime (moved to ~/altegro_edge/)
+g1/dev/edge_runtime/
+g1/dev/modules/scripts/altegro_client.py
+g1/dev/modules/scripts/altegro_server.py
+g1/modules/scripts/altegro_client.py
+g1/modules/scripts/altegro_server.py
+
+# Large SONIC policy model (keep locally; distribute separately or with Git LFS)
+g1/mocap/sonic/policy/low_latency/model_decoder.onnx

@@ -1,0 +1,11 @@
+robot:
+  embodiment: g1_29
+  end_effector: dex1
+  is_simulation: true
+  controller: null
+  motors_enabled: false
+  sim_onscreen: true
+safety:
+  max_observation_age_s: 0.25
+  max_action_age_s: 0.25
+  max_abs_action: 3.2

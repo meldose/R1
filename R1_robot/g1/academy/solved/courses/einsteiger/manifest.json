@@ -1,0 +1,35 @@
+{
+ "course": "einsteiger",
+ "titel": "G1 Academy – Einsteiger",
+ "runtime_files": [
+  "sdk_wrapper.py",
+  "util.py",
+  "slam_util.py"
+ ],
+ "days": [
+  {
+   "nr": 1,
+   "notebooks": [
+    "03_entwicklungsumgebung.ipynb",
+    "04_sdk_wrapper_lautsprecher_licht.ipynb"
+   ],
+   "extras": [
+    "beispiele"
+   ]
+  },
+  {
+   "nr": 2,
+   "notebooks": [
+    "01_wlan_und_datenschutz.ipynb",
+    "02_betriebsmodi.ipynb",
+    "03_fortbewegung.ipynb",
+    "04_slam.ipynb",
+    "05_gelenk_und_fingersteuerung.ipynb",
+    "06_teach_and_repeat.ipynb"
+   ],
+   "extras": [
+    "kurs_util.py"
+   ]
+  }
+ ]
+}
