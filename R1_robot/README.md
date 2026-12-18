@@ -77,6 +77,8 @@ Stream timing reflects messages received by this process; it does not prove DDS 
 
 For automation, add `--json` to `r1_state_check.py` or `r1_preflight.py`. State output includes stream statistics, invalid field names and the latest snapshot; non-finite values in the snapshot are represented as `null`. Preflight JSON includes each check's result and error, and both commands return a nonzero status on failure. Audio recordings are finalized only after successful capture and do not overwrite existing files.
 
+Each preflight check has an additional 30 seconds beyond the requested listening time for initialization and cleanup. A check that exceeds this limit is stopped and reported as failed.
+
 For an ordered real-robot workflow, repeated read-only preflight checks, and recording observed outcomes, see [REAL_ROBOT_TESTS.md](REAL_ROBOT_TESTS.md). `scripts/r1_preflight.py` never sends motion commands; `scripts/r1_test_session.py` records observations and summarizes repeat results without operating the robot.
 
 ## MuJoCo simulation

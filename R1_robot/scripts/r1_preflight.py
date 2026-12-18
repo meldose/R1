@@ -27,7 +27,17 @@ def main():
         command = [sys.executable, str(script), '--interface', args.interface, '--seconds', str(args.seconds)]
         if args.json:
             command.append('--json')
-        result = subprocess.run(command, check=False, capture_output=args.json, text=args.json)
+        try:
+            result = subprocess.run(command, check=False, capture_output=args.json,
+                                    text=args.json, timeout=args.seconds + 30)
+        except subprocess.TimeoutExpired:
+            message = 'State check timed out during initialization or cleanup.'
+            results.append({'returncode': 1, **({'data': None, 'error': message} if args.json else {})})
+            if not args.json:
+                print(message, file=sys.stderr)
+            if number < args.runs:
+                time.sleep(args.pause)
+            continue
         if args.json:
             try:
                 data = json.loads(result.stdout) if result.stdout else None

@@ -102,6 +102,15 @@ class ScriptFlowTests(unittest.TestCase):
         self.assertEqual(result['failed'], 1)
         self.assertEqual(result['runs'][0]['error'], 'No state messages received.')
 
+    def test_preflight_times_out_stuck_child(self):
+        output = io.StringIO()
+        with patch.object(sys, 'argv', ['preflight', '--interface', 'test', '--seconds', '2', '--json']), \
+             patch.object(preflight.subprocess, 'run', side_effect=preflight.subprocess.TimeoutExpired('check', 32)) as run, \
+             contextlib.redirect_stdout(output):
+            self.assertEqual(preflight.main(), 1)
+        self.assertEqual(run.call_args.kwargs['timeout'], 32)
+        self.assertIn('timed out', json.loads(output.getvalue())['runs'][0]['error'])
+
     def test_move_failure_still_requests_stop(self):
         calls = []
         class Client:

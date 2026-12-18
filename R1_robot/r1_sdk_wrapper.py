@@ -49,7 +49,15 @@ class R1:
         from unitree_sdk2py.idl.unitree_hg.msg.dds_ import LowState_
         ChannelFactoryInitialize(0, self.interface)
         subscriber = ChannelSubscriber('rt/lowstate', LowState_)
-        subscriber.Init(self._on_state, 10)
+        try:
+            subscriber.Init(self._on_state, 10)
+        except BaseException:
+            try:
+                subscriber.Close()
+            except Exception:
+                pass
+            self._sample = None
+            raise
         self._subscriber = subscriber
 
     def _on_state(self, state):
@@ -80,12 +88,15 @@ class R1:
                 for name, slot in self.joints.items()}
 
     def close(self):
-        if self._subscriber is not None:
-            self._subscriber.Close()
-            self._subscriber = None
-        self._state = self._received = None
-        self._sample = None
-        self._loco = None
+        subscriber = self._subscriber
+        self._subscriber = None
+        try:
+            if subscriber is not None:
+                subscriber.Close()
+        finally:
+            self._state = self._received = None
+            self._sample = None
+            self._loco = None
 
     def get_lowstate(self, timeout=5.0, max_age=1.0):
         """Return a fresh R1 motor snapshot and IMU readings."""

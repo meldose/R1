@@ -1,6 +1,7 @@
 import time
 import unittest
 import sys
+from types import ModuleType
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -8,6 +9,38 @@ from r1_sdk_wrapper import R1, joint_map
 
 
 class WrapperTests(unittest.TestCase):
+    def test_failed_connection_closes_partial_subscriber(self):
+        class Subscriber:
+            closed = False
+            def __init__(self, *args):
+                pass
+            def Init(self, callback, size):
+                callback(object())
+                raise RuntimeError('init failed')
+            def Close(self):
+                Subscriber.closed = True
+        channel = ModuleType('unitree_sdk2py.core.channel')
+        channel.ChannelFactoryInitialize = lambda *args: None
+        channel.ChannelSubscriber = Subscriber
+        dds = ModuleType('unitree_sdk2py.idl.unitree_hg.msg.dds_')
+        dds.LowState_ = object
+        modules = {'unitree_sdk2py.core.channel': channel, 'unitree_sdk2py.idl.unitree_hg.msg.dds_': dds}
+        robot = R1(interface='test')
+        with patch.dict(sys.modules, modules), self.assertRaisesRegex(RuntimeError, 'init failed'):
+            robot.connect()
+        self.assertTrue(Subscriber.closed)
+        self.assertIsNone(robot._subscriber)
+        self.assertIsNone(robot._sample)
+
+    def test_close_clears_state_even_if_subscriber_close_fails(self):
+        robot = R1(interface='test')
+        robot._subscriber = SimpleNamespace(Close=lambda: (_ for _ in ()).throw(RuntimeError('close failed')))
+        robot._sample = (object(), time.monotonic())
+        with self.assertRaisesRegex(RuntimeError, 'close failed'):
+            robot.close()
+        self.assertIsNone(robot._subscriber)
+        self.assertIsNone(robot._sample)
+
     def test_variant_maps(self):
         self.assertEqual(len(joint_map('A5')), 12)
         self.assertEqual(len(joint_map('A7')), 16)
