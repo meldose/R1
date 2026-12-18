@@ -30,6 +30,16 @@ class DiagnosticsTests(unittest.TestCase):
         motor = SimpleNamespace(q=0, dq=0, ddq=0, tau_est=math.inf, vol=0)
         self.assertEqual(check.finite_fields(SimpleNamespace(imu_state=imu, motor_state=[motor])), ['IMU rpy', 'motor slot 0'])
 
+    def test_invalid_earlier_sample_is_retained(self):
+        imu = SimpleNamespace(rpy=[math.nan, 0, 0], gyroscope=[0]*3, accelerometer=[0]*3, quaternion=[1, 0, 0, 0])
+        motor = SimpleNamespace(q=0, dq=0, ddq=0, tau_est=0, vol=0)
+        samples = check.StateSamples()
+        samples.receive(SimpleNamespace(tick=1, imu_state=imu, motor_state=[motor]))
+        imu.rpy = [0, 0, 0]
+        samples.receive(SimpleNamespace(tick=2, imu_state=imu, motor_state=[motor]))
+        self.assertEqual(samples.invalid_fields, {'IMU rpy'})
+        self.assertEqual(samples.latest.tick, 2)
+
     def test_vendor_model_slot_differences(self):
         a5, a7 = dict(joints.joint_map('A5')), dict(joints.joint_map('A7'))
         self.assertNotIn(20, a5)

@@ -16,10 +16,16 @@ def summarize(path):
         if not required.issubset(reader.fieldnames or []):
             raise ValueError('CSV does not have the expected state_diagnostics columns')
         for row in reader:
-            slot = int(row['slot'])
-            q, dq = float(row['q_rad']), float(row['dq_rad_s'])
-            if not math.isfinite(q) or not math.isfinite(dq):
-                raise ValueError(f'non-finite sample in slot {slot}')
+            values = {}
+            for field, converter in (('slot', int), ('q_rad', float), ('dq_rad_s', float)):
+                try:
+                    value = converter(row[field])
+                    if field != 'slot' and not math.isfinite(value):
+                        raise ValueError('must be finite')
+                except (ValueError, TypeError) as exc:
+                    raise ValueError(f'line {reader.line_num}, field {field}: {exc}') from exc
+                values[field] = value
+            slot, q, dq = values['slot'], values['q_rad'], values['dq_rad_s']
             s = slots[slot]
             s['name'] = row['name']
             s['samples'] += 1

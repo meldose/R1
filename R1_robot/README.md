@@ -15,6 +15,8 @@ python3 scripts/r1_tool.py --interface YOUR_INTERFACE state --seconds 10
 
 Replace `YOUR_INTERFACE` with the network interface connected to the robot. The state command only listens to `rt/lowstate`; no messages means communication was not established. See `python3 scripts/r1_tool.py --help` for the available high-level commands.
 
+The bundled SDK declares Python 3.8 or newer and requires CycloneDDS 0.10.2, NumPy and OpenCV; follow its installation instructions for the native CycloneDDS dependency. Offline unit tests use the standard library and were run with Python 3.12. Optional simulation, camera and audio features need their respective dependencies described below and in the simulation README.
+
 ## Contents
 
 - `scripts/r1_tool.py`: high-level actions, limited-duration velocity commands, stop, and read-only state monitoring.
@@ -70,6 +72,10 @@ python3 scripts/r1_log_summary.py state.csv
 ```
 
 Stream timing reflects messages received by this process; it does not prove DDS delivery rate or identify packet loss. Motor-state codes, voltages and temperatures are printed as raw values and do not determine health. The log summary reports observed positions, not permitted joint limits. None of these checks sends motion commands.
+
+`r1_state_check.py` reports non-finite IMU and motor values found in any received sample, while the detailed snapshot shows the latest sample only. Run the offline tests from the `R1_robot` directory with `python3 -m unittest discover -s tests`.
+
+For automation, add `--json` to `r1_state_check.py` or `r1_preflight.py`. State output includes stream statistics, invalid field names and the latest snapshot; non-finite values in the snapshot are represented as `null`. Preflight JSON includes each check's result and error, and both commands return a nonzero status on failure. Audio recordings are finalized only after successful capture and do not overwrite existing files.
 
 For an ordered real-robot workflow, repeated read-only preflight checks, and recording observed outcomes, see [REAL_ROBOT_TESTS.md](REAL_ROBOT_TESTS.md). `scripts/r1_preflight.py` never sends motion commands; `scripts/r1_test_session.py` records observations and summarizes repeat results without operating the robot.
 
